@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0+2] — 2026-12-21
+### Fixed
+- Resolve `flutter analyze` infos: add the `flutter` SDK dependency and ignore
+  `constant_identifier_names` for the required `APP_NAME`/`APP_VERSION` constants.
+- Fix the keystore condition in `build.yml`: `secrets` is not allowed in a step
+  `if`, so the workflow now checks the secret in a prior step and decodes it
+  only when available (debug signing fallback otherwise).
+
 ## [1.0.0+1] — 2026-12-21
 ### Added
 - Initial project setup (Fase 0): Flutter 3.24 project, Riverpod/Dio/cached_network_image/path_provider dependencies, folder structure, dark Material 3 theme, 4-tab scaffold, Android config (minSdk 24, targetSdk 34, Java 17, proguard rules, network security config), GitHub Actions (`ci.yml`, `build.yml`) with APK artifact + GitHub Release, signing fallback, and obfuscation.
