@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.0+3] — 2026-12-21
+### Fixed
+- Rebuild after transient Maven Central HTTP 429 (Too Many Requests) during Gradle
+  dependency resolution (`:gradle:compileGroovy`: javawriter/asm). No source changes.
+
 ## [1.0.0+2] — 2026-12-21
 ### Fixed
 - Resolve `flutter analyze` infos: add the `flutter` SDK dependency and ignore
