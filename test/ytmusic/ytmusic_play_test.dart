@@ -2,46 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jaylircy/data/models/yt_audio_format.dart';
 import 'package:jaylircy/data/models/yt_section.dart';
 import 'package:jaylircy/data/ytmusic/ytmusic_api.dart';
-import 'package:jaylircy/data/ytmusic/ytmusic_client.dart';
 import 'package:jaylircy/data/ytmusic/ytmusic_constants.dart';
 
 import '../fixtures/ytmusic_play_fixtures.dart';
-
-class FakeYtMusicClientMultiple extends YtMusicClient {
-  FakeYtMusicClientMultiple(
-    this.responses, {
-    this.failingKeys = const <String>{},
-  });
-
-  final Map<String, Map<String, dynamic>> responses;
-  final Set<String> failingKeys;
-  final List<String> endpoints = <String>[];
-  final List<Map<String, dynamic>> bodies = <Map<String, dynamic>>[];
-  final List<String?> userAgents = <String?>[];
-
-  @override
-  Future<Map<String, dynamic>> post(
-    String endpoint,
-    Map<String, dynamic> body, {
-    String? userAgent,
-  }) async {
-    endpoints.add(endpoint);
-    bodies.add(body);
-    userAgents.add(userAgent);
-    final key = endpoint == 'browse' ? 'browse:${body['browseId']}' : endpoint;
-    if (failingKeys.contains(key)) {
-      throw Exception('network failure: $key');
-    }
-    final response = responses[key];
-    if (response == null) {
-      throw StateError('Unexpected response key: $key');
-    }
-    return response;
-  }
-
-  Map<String, dynamic> bodyFor(String endpoint) =>
-      bodies[endpoints.indexOf(endpoint)];
-}
+import '../helpers/fake_ytmusic_client.dart';
 
 String _clientName(Map<String, dynamic> body) =>
     ((body['context'] as Map<String, dynamic>)['client']

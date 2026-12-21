@@ -1,6 +1,9 @@
+import '../models/yt_album_result.dart';
 import '../models/yt_audio_format.dart';
 import '../models/yt_browse_page.dart';
+import '../models/yt_artist_result.dart';
 import '../models/yt_lyrics.dart';
+import '../models/yt_lyrics_result.dart';
 import '../models/yt_play_result.dart';
 import '../models/yt_search_page.dart';
 import '../models/yt_search_shelf.dart';
@@ -384,6 +387,273 @@ class YtMusicApi {
       lyrics: lyrics,
       queue: queue,
       related: related,
+    );
+  }
+
+  /// Normalisasi browseId playlist/album: PL/RD/OL tanpa VL → prefix VL.
+  String _normalizePlaylistBrowseId(String id) {
+    if (id.startsWith('PL') || id.startsWith('RD') || id.startsWith('OL')) {
+      if (!id.startsWith('VL')) return 'VL$id';
+    }
+    return id;
+  }
+
+  String? _textOrNull(dynamic value) {
+    final text = YtMusicParser.getText(value);
+    return text.isEmpty ? null : text;
+  }
+
+  /// Playlist/album (page-based). Caller mengulang dengan continuation
+  /// (tanpa browseId) untuk infinite scroll.
+  Future<YtAlbumResult> getPlaylistOrAlbum(
+    String browseId, {
+    String? continuation,
+  }) async {
+    final normalizedId =
+        continuation == null ? _normalizePlaylistBrowseId(browseId) : browseId;
+    final body = <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+    };
+    if (continuation != null) {
+      body['continuation'] = continuation;
+    } else {
+      body['browseId'] = normalizedId;
+    }
+
+    final data = await client.post('browse', body);
+
+    if (continuation != null) {
+      final continuationContents = _asMap(data['continuationContents']);
+      if (continuationContents == null) {
+        return YtAlbumResult(browseId: browseId);
+      }
+
+      final playlistShelfContinuation =
+          _asMap(continuationContents['musicPlaylistShelfContinuation']);
+      if (playlistShelfContinuation != null) {
+        final tracks = <YtTrack>[];
+        for (final raw
+            in _asList(playlistShelfContinuation['contents']) ?? <dynamic>[]) {
+          final item = YtMusicParser.parseMusicItem(raw);
+          if (item != null) tracks.add(item);
+        }
+        return YtAlbumResult(
+          browseId: browseId,
+          tracks: tracks,
+          nextContinuation: _extractContinuation(playlistShelfContinuation),
+        );
+      }
+
+      final sectionListContinuation =
+          _asMap(continuationContents['sectionListContinuation']);
+      if (sectionListContinuation != null) {
+        final sections = YtMusicParser.parseShelvesFromContents(
+          _asList(sectionListContinuation['contents']) ?? <dynamic>[],
+        );
+        final tracks = <YtTrack>[];
+        for (final section in sections) {
+          tracks.addAll(section.items);
+        }
+        return YtAlbumResult(
+          browseId: browseId,
+          tracks: tracks,
+          nextContinuation: _extractContinuation(sectionListContinuation),
+        );
+      }
+
+      return YtAlbumResult(browseId: browseId);
+    }
+
+    final header = _asMap(_deep(data, const [
+          'contents',
+          'twoColumnBrowseResultsRenderer',
+          'tabs',
+          '0',
+          'tabRenderer',
+          'content',
+          'sectionListRenderer',
+          'contents',
+          '0',
+          'musicResponsiveHeaderRenderer',
+        ])) ??
+        _asMap(_deep(data, const ['header', 'musicDetailHeaderRenderer'])) ??
+        _asMap(_deep(data, const [
+          'header',
+          'musicEditablePlaylistDetailHeaderRenderer',
+          'header',
+          'musicDetailHeaderRenderer',
+        ]));
+
+    final title = YtMusicParser.getText(header?['title']);
+    final subtitle = YtMusicParser.getText(header?['subtitle']);
+    final secondSubtitle = YtMusicParser.getText(header?['secondSubtitle']);
+    final description = YtMusicParser.getText(
+      _asMap(_asMap(header?['description'])?['musicDescriptionShelfRenderer'])?[
+              'description'] ??
+          header?['description'],
+    );
+    final thumbs = YtMusicParser.getThumbnails(header?['thumbnail']);
+    final bgThumbs = YtMusicParser.getThumbnails(data['background']);
+
+    final listSections = _asList(_deep(data, const [
+          'contents',
+          'twoColumnBrowseResultsRenderer',
+          'secondaryContents',
+          'sectionListRenderer',
+          'contents',
+        ])) ??
+        _asList(_deep(data, const [
+          'contents',
+          'singleColumnBrowseResultsRenderer',
+          'tabs',
+          '0',
+          'tabRenderer',
+          'content',
+          'sectionListRenderer',
+          'contents',
+        ])) ??
+        <dynamic>[];
+
+    final tracks = <YtTrack>[];
+    String? nextContinuation;
+    for (final section in listSections) {
+      final sectionMap = _asMap(section);
+      if (sectionMap == null) continue;
+      final shelf = _asMap(sectionMap['musicPlaylistShelfRenderer']) ??
+          _asMap(sectionMap['musicShelfRenderer']);
+      if (shelf == null) continue;
+      for (final raw in _asList(shelf['contents']) ?? <dynamic>[]) {
+        final item = YtMusicParser.parseMusicItem(raw);
+        if (item != null) tracks.add(item);
+      }
+      nextContinuation ??= _extractContinuation(shelf);
+    }
+
+    return YtAlbumResult(
+      browseId: browseId,
+      title: title,
+      subtitle: subtitle,
+      secondSubtitle: secondSubtitle,
+      description: description,
+      banner: YtMusicParser.pickBestBanner(thumbs),
+      backgroundBanner: YtMusicParser.pickBestBanner(bgThumbs),
+      thumbnails: thumbs,
+      tracks: tracks,
+      nextContinuation: nextContinuation,
+    );
+  }
+
+  /// Artist (header + sections).
+  Future<YtArtistResult> getArtist(String browseId) async {
+    final data = await client.post('browse', <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+      'browseId': browseId,
+    });
+
+    final header = _asMap(data['header']);
+    final headerMap = _asMap(header?['musicImmersiveHeaderRenderer']) ??
+        _asMap(header?['musicVisualHeaderRenderer']);
+
+    final bannerThumbs = YtMusicParser.getThumbnails(headerMap?['thumbnail']);
+    final avatarThumbs =
+        YtMusicParser.getThumbnails(headerMap?['foregroundThumbnail']);
+
+    final sectionsRaw = _asList(_deep(data, const [
+          'contents',
+          'singleColumnBrowseResultsRenderer',
+          'tabs',
+          '0',
+          'tabRenderer',
+          'content',
+          'sectionListRenderer',
+          'contents',
+        ])) ??
+        <dynamic>[];
+    final sections = YtMusicParser.parseShelvesFromContents(sectionsRaw);
+
+    final subscriptionButton = _asMap(headerMap?['subscriptionButton']);
+    final subscribeButtonRenderer =
+        _asMap(subscriptionButton?['subscribeButtonRenderer']);
+    final subscriberCountText =
+        _asMap(subscribeButtonRenderer?['subscriberCountText']);
+
+    return YtArtistResult(
+      browseId: browseId,
+      name: _textOrNull(headerMap?['title']),
+      subscribers: _textOrNull(subscriberCountText),
+      monthlyListeners: _textOrNull(headerMap?['monthlyListenerCount']),
+      description: _textOrNull(headerMap?['description']),
+      shuffleId: _asMap(
+              _asMap(_asMap(headerMap?['playButton'])?['buttonRenderer'])?[
+                  'navigationEndpoint'])?['watchEndpoint']?['playlistId']
+          as String?,
+      radioId: _asMap(_asMap(
+              _asMap(headerMap?['startRadioButton'])?['buttonRenderer'])?[
+          'navigationEndpoint'])?['watchEndpoint']?['playlistId'] as String?,
+      banner: YtMusicParser.pickBestBanner(bannerThumbs),
+      bannerThumbnails: bannerThumbs,
+      avatar: avatarThumbs.isEmpty
+          ? null
+          : YtMusicParser.pickBestBanner(avatarThumbs),
+      avatarThumbnails: avatarThumbs,
+      sections: sections,
+    );
+  }
+
+  /// Lyrics standalone: next (tab lyrics) → browse lyrics.
+  /// Next gagal akan throw (bukan graceful seperti playTrack).
+  Future<YtLyricsResult> getLyrics(String videoId) async {
+    final nextData = await client.post('next', <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+      'videoId': videoId,
+      'isAudioOnly': true,
+    });
+    final tabs = _asList(_deep(nextData, const [
+          'contents',
+          'singleColumnMusicWatchNextResultsRenderer',
+          'tabbedRenderer',
+          'watchNextTabbedResultsRenderer',
+          'tabs',
+        ])) ??
+        <dynamic>[];
+
+    dynamic current;
+    if (tabs.isNotEmpty) {
+      final firstTab = _asMap(tabs[0]);
+      current = firstTab == null
+          ? null
+          : _asMap(_deep(firstTab, const [
+              'tabRenderer',
+              'content',
+              'musicQueueRenderer',
+              'content',
+              'playlistPanelRenderer',
+              'contents',
+              '0',
+              'playlistPanelVideoRenderer',
+            ]));
+    }
+
+    final lyricsBrowseId = tabs.length > 1 ? _browseIdFromTab(tabs[1]) : null;
+
+    final thumbs = YtMusicParser.getThumbnails(current?['thumbnail']);
+    final titleText = YtMusicParser.getText(current?['title']);
+    final artistText = YtMusicParser.getText(
+      current?['longBylineText'] ?? current?['shortBylineText'],
+    );
+
+    YtLyrics? lyrics;
+    if (lyricsBrowseId != null) {
+      lyrics = await _fetchLyricsByBrowseId(lyricsBrowseId);
+    }
+
+    return YtLyricsResult(
+      videoId: videoId,
+      title: titleText.isEmpty ? null : titleText,
+      artist: artistText.isEmpty ? null : artistText,
+      banner: YtMusicParser.pickBestBanner(thumbs),
+      hasLyrics: lyrics != null,
+      lyrics: lyrics,
     );
   }
 
