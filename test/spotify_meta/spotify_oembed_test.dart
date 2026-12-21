@@ -10,7 +10,7 @@ import '../fixtures/spotify_meta_fixtures.dart';
 import 'fake_dio_adapter.dart';
 
 void main() {
-  SpotifyOembed _oembed(FakeDioAdapter adapter) => SpotifyOembed(
+  SpotifyOembed oembed(FakeDioAdapter adapter) => SpotifyOembed(
       dio: dioWithAdapter(adapter,
           baseUrl: SpotifyMetaConstants.spotifyBaseUrl));
 
@@ -23,12 +23,12 @@ void main() {
           'https://open.spotify.com/oembed':
               FakeReply(200, jsonEncode(oembedFixture)),
           'https://open.spotify.com/embed/track/$id':
-              FakeReply(200, embedHtmlFixture),
+              const FakeReply(200, embedHtmlFixture),
         },
         calls,
       );
 
-      final info = await _oembed(adapter)
+      final info = await oembed(adapter)
           .getTrackInfo('https://open.spotify.com/track/$id');
 
       expect(info.id, id);
@@ -51,12 +51,12 @@ void main() {
           'https://open.spotify.com/oembed':
               FakeReply(200, jsonEncode(oembedFixture)),
           'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT':
-              FakeReply(500, '{"error":"bad"}'),
+              const FakeReply(500, '{"error":"bad"}'),
         },
         <FakeCall>[],
       );
 
-      final info = await _oembed(adapter).getTrackInfo(
+      final info = await oembed(adapter).getTrackInfo(
         '4cOdK2wGLETKBW3PvgPWqT',
       );
 
@@ -73,12 +73,12 @@ void main() {
           'https://open.spotify.com/oembed':
               FakeReply(200, jsonEncode(oembedFixture)),
           'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT':
-              FakeReply(200, embedHtmlNoScriptFixture),
+              const FakeReply(200, embedHtmlNoScriptFixture),
         },
         <FakeCall>[],
       );
 
-      final info = await _oembed(adapter).getTrackInfo(
+      final info = await oembed(adapter).getTrackInfo(
         '4cOdK2wGLETKBW3PvgPWqT',
       );
 
@@ -91,14 +91,15 @@ void main() {
     test('uses embed when oEmbed fails', () async {
       final adapter = FakeDioAdapter(
         <String, FakeReply>{
-          'https://open.spotify.com/oembed': FakeReply(500, '{"error":"bad"}'),
+          'https://open.spotify.com/oembed':
+              const FakeReply(500, '{"error":"bad"}'),
           'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT':
-              FakeReply(200, embedHtmlFixture),
+              const FakeReply(200, embedHtmlFixture),
         },
         <FakeCall>[],
       );
 
-      final info = await _oembed(adapter).getTrackInfo(
+      final info = await oembed(adapter).getTrackInfo(
         '4cOdK2wGLETKBW3PvgPWqT',
       );
 
@@ -111,14 +112,15 @@ void main() {
     test('returns minimal info when both fail', () async {
       final adapter = FakeDioAdapter(
         <String, FakeReply>{
-          'https://open.spotify.com/oembed': FakeReply(500, '{"error":"bad"}'),
+          'https://open.spotify.com/oembed':
+              const FakeReply(500, '{"error":"bad"}'),
           'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT':
-              FakeReply(500, '{"error":"bad"}'),
+              const FakeReply(500, '{"error":"bad"}'),
         },
         <FakeCall>[],
       );
 
-      final info = await _oembed(adapter).getTrackInfo(
+      final info = await oembed(adapter).getTrackInfo(
         '4cOdK2wGLETKBW3PvgPWqT',
       );
 
@@ -138,7 +140,7 @@ void main() {
       final adapter = FakeDioAdapter(<String, FakeReply>{}, <FakeCall>[]);
 
       await expectLater(
-        _oembed(adapter).getTrackInfo('invalid_input'),
+        oembed(adapter).getTrackInfo('invalid_input'),
         throwsA(
           isA<SpotifyMetaException>()
               .having((e) => e.type, 'type', 'invalidInput'),

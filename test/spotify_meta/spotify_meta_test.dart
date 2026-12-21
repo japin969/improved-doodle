@@ -116,7 +116,8 @@ void main() {
     test('HTTP error maps to SpotifyMetaException http', () async {
       final adapter = FakeDioAdapter(
         <String, FakeReply>{
-          'https://api.deezer.com/search': FakeReply(500, '{"error":"bad"}'),
+          'https://api.deezer.com/search':
+              const FakeReply(500, '{"error":"bad"}'),
         },
         <FakeCall>[],
       );
@@ -199,7 +200,8 @@ void main() {
       final calls = <FakeCall>[];
       final adapter = FakeDioAdapter(
         <String, FakeReply>{
-          'https://api.deezer.com/search': FakeReply(500, '{"error":"bad"}'),
+          'https://api.deezer.com/search':
+              const FakeReply(500, '{"error":"bad"}'),
           'https://itunes.apple.com/search':
               FakeReply(200, jsonEncode(itunesSearchFixture)),
         },
@@ -226,8 +228,10 @@ void main() {
     test('returns empty when both Deezer and iTunes fail', () async {
       final adapter = FakeDioAdapter(
         <String, FakeReply>{
-          'https://api.deezer.com/search': FakeReply(500, '{"error":"bad"}'),
-          'https://itunes.apple.com/search': FakeReply(500, '{"error":"bad"}'),
+          'https://api.deezer.com/search':
+              const FakeReply(500, '{"error":"bad"}'),
+          'https://itunes.apple.com/search':
+              const FakeReply(500, '{"error":"bad"}'),
         },
         <FakeCall>[],
       );

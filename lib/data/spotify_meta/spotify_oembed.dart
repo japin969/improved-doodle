@@ -46,7 +46,7 @@ class SpotifyOembed {
   Future<SpotifyTrackInfo> getTrackInfo(String urlOrId) async {
     final trackId = extractTrackId(urlOrId);
     if (trackId == null) {
-      throw SpotifyMetaException(
+      throw const SpotifyMetaException(
         'Invalid Spotify URL or ID',
         type: 'invalidInput',
       );

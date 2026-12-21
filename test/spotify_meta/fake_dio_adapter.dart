@@ -30,11 +30,14 @@ class FakeCall {
   String get key => '$baseUrl$path';
 }
 
-class FakeDioAdapter extends HttpClientAdapter {
+class FakeDioAdapter implements HttpClientAdapter {
   FakeDioAdapter(this.replies, this.calls);
 
   final Map<String, FakeReply> replies;
   final List<FakeCall> calls;
+
+  @override
+  void close() {}
 
   @override
   Future<ResponseBody> fetch(
