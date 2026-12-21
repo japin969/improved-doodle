@@ -42,11 +42,8 @@ class AudioService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onDestroy() {
-        mediaSession?.run {
-            // release player (field milik service) lalu release session.
-            this@AudioService.player?.release()
-            release()
-        }
+        // MediaSession.release() juga melepas player internalnya.
+        mediaSession?.release()
         mediaSession = null
         player = null
         super.onDestroy()

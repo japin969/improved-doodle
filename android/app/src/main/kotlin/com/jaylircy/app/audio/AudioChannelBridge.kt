@@ -157,7 +157,7 @@ class AudioChannelBridge(
         eventSink?.success(buildStateMap())
     }
 
-    private fun buildStateMap(): Map<String, Any> = mapOf(
+    private fun buildStateMap(): Map<String, Any?> = mapOf(
         "isPlaying" to (controller?.isPlaying ?: false),
         "isBuffering" to (controller?.playbackState == Player.STATE_BUFFERING),
         "positionMs" to (controller?.currentPosition ?: 0L).toInt(),
@@ -201,11 +201,11 @@ class AudioChannelBridge(
         if (url == null) return MediaItem.EMPTY
         return MediaItem.Builder()
             .setUri(url)
-            .setMediaId(this["videoId"] as? String)
+            .setMediaId(this["videoId"] as? String ?: "")
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(this["title"] as? String)
-                    .setArtist(this["artist"] as? String)
+                    .setTitle(this["title"] as? String ?: "")
+                    .setArtist(this["artist"] as? String ?: "")
                     .setArtworkUri((this["thumbnail"] as? String)?.let(Uri::parse))
                     .build(),
             )
