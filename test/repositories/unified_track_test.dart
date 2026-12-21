@@ -51,7 +51,7 @@ void main() {
     });
 
     test('uses banner when available', () {
-      final yt = YtTrack(
+      final yt = const YtTrack(
         videoId: 'V3',
         title: 'Banner',
         subtitle: 'Artist',

@@ -46,7 +46,7 @@ void main() {
       final ytApi = FakeYtMusicApi(sampleYtPage);
       final spotify = FakeSpotifyMetaApi()
         ..shouldThrow = true
-        ..throwWith = SpotifyMetaException('boom', type: 'network');
+        ..throwWith = const SpotifyMetaException('boom', type: 'network');
       final repo = SearchRepository(ytMusic: ytApi, spotifyMeta: spotify);
 
       final page = await repo.search('Tulus');

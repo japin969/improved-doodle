@@ -54,7 +54,8 @@ class FakeSpotifyMetaApi extends SpotifyMetaApi {
   }) async {
     calls.add(query);
     if (shouldThrow) {
-      throw throwWith ?? SpotifyMetaException('fake failure', type: 'network');
+      throw throwWith ??
+          const SpotifyMetaException('fake failure', type: 'network');
     }
     return response;
   }
