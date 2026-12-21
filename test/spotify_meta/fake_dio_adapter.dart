@@ -1,0 +1,67 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+class FakeReply {
+  const FakeReply(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+}
+
+class FakeCall {
+  FakeCall({
+    required this.method,
+    required this.baseUrl,
+    required this.path,
+    required this.uri,
+    required this.queryParameters,
+    required this.responseType,
+  });
+
+  final String method;
+  final String baseUrl;
+  final String path;
+  final String uri;
+  final Map<String, dynamic>? queryParameters;
+  final ResponseType? responseType;
+
+  String get key => '$baseUrl$path';
+}
+
+class FakeDioAdapter extends HttpClientAdapter {
+  FakeDioAdapter(this.replies, this.calls);
+
+  final Map<String, FakeReply> replies;
+  final List<FakeCall> calls;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final call = FakeCall(
+      method: options.method,
+      baseUrl: options.baseUrl,
+      path: options.path,
+      uri: options.uri.toString(),
+      queryParameters: options.queryParameters,
+      responseType: options.responseType,
+    );
+    calls.add(call);
+    final reply =
+        replies[call.key] ?? const FakeReply(404, '{"error":"not found"}');
+    return ResponseBody.fromString(
+      reply.body,
+      reply.statusCode,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>['application/json'],
+      },
+    );
+  }
+}
+
+Dio dioWithAdapter(FakeDioAdapter adapter, {String baseUrl = ''}) =>
+    Dio(BaseOptions(baseUrl: baseUrl))..httpClientAdapter = adapter;
