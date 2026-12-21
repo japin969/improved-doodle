@@ -1,0 +1,22 @@
+name: jaylircy
+description: Jaylircy - music player client (Flutter).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  cupertino_icons: 1.0.8
+  cached_network_image: 3.3.1
+  dio: 5.4.0
+  flutter_riverpod: 2.5.1
+  path_provider: 2.1.4
+
+dev_dependencies:
+  flutter_lints: 4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
