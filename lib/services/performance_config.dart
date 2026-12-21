@@ -1,10 +1,30 @@
-/// Deteksi performa perangkat untuk Fase 13.
-///
-/// TODO(Fase 13): implementasikan isLowEnd (RAM kelas, model, storage)
-/// dan matikan visualizer pada perangkat low-end.
-class PerformanceConfig {
-  const PerformanceConfig();
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-  /// Placeholder: asumsi perangkat cukup performa sampai Fase 13.
-  static bool get isLowEnd => false;
+import '../data/models/device_info.dart';
+import 'device_info_service.dart';
+
+/// Konfigurasi performa perangkat (dipakai Fase 13 untuk menyesuaikan
+/// visualizer/quality pada perangkat low-end).
+class PerformanceConfig {
+  final bool isLowEnd;
+  final DeviceInfo? deviceInfo;
+
+  const PerformanceConfig({this.isLowEnd = false, this.deviceInfo});
+
+  static PerformanceConfig fromDevice(DeviceInfo info) => PerformanceConfig(
+        isLowEnd: info.isLowEnd,
+        deviceInfo: info,
+      );
 }
+
+/// Provider yang di-load saat app start / Profile dibuka.
+/// Default: isLowEnd = false sampai device info selesai di-fetch.
+final performanceConfigProvider =
+    FutureProvider<PerformanceConfig>((ref) async {
+  try {
+    final info = await DeviceInfoService.getDeviceInfo();
+    return PerformanceConfig.fromDevice(info);
+  } catch (_) {
+    return const PerformanceConfig(isLowEnd: false);
+  }
+});

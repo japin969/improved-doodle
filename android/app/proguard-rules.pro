@@ -1,5 +1,6 @@
 -keep class com.jaylircy.app.** { *; }
 -keep class androidx.media3.** { *; }
+-keep class com.google.common.util.concurrent.** { *; }
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 
