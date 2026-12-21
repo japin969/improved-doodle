@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.0.0+22] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 8 DONE, Next Phase Fase 9 (UI Home/Search/Player), link APK/release v1.0.0+21
+  (build 1.0.0+22 docs-only, kode/APK sama dengan 1.0.0+21).
+
+## [1.0.0+21] — 2026-12-21
+### Added
+- Kotlin AudioService (Fase 8): `AudioService.kt` (Media3 MediaSessionService + ExoPlayer,
+  audio focus/becoming-noisy), `AudioChannelBridge.kt` (MediaController + MethodChannel
+  `jaylircy/audio_methods` [initialize/setQueue/play/pause/seekTo/next/previous/
+  setRepeatMode/setShuffle/getState] + EventChannel `jaylircy/audio_events` [state snapshot +
+  500ms tick saat playing + error state]), `DeviceInfoHandler.kt`
+  (`jaylircy/device_info`). MainActivity wired di configureFlutterEngine + release() on onDestroy.
+- AndroidManifest: FOREGROUND_SERVICE_MEDIA_PLAYBACK, POST_NOTIFICATIONS, WAKE_LOCK +
+  `<service .audio.AudioService foregroundServiceType="mediaPlayback">` dengan
+  MediaSessionService intent. build.gradle: media3 1.4.1 (1.5.1 butuh compileSdk 35;
+  proyek 34). proguard-rules.pro: keep com.google.common.util.concurrent**.
+- Dart: models `AudioItem`/`PlaybackState`/`DeviceInfo`, `AudioChannel` (Method+EventChannel),
+  `DeviceInfoService`; `performance_config.dart` (FutureProvider<PerformanceConfig>);
+  `main.dart` panggil `AudioChannel.initialize()` sebelum runApp. Profile screen:
+  TEMPORARY debug button "DEBUG: Play Test Track (fJ9rUzIMcZQ)" (playTrack → setQueue → play
+  → live state stream), disposed on unmount — dihapus/diganti Fase 9.
+- 17 test offline (playback_state 7, device_info 8 incl isLowEnd boundary, audio_item 2).
+  Audio verifikasi wajib di HP fisik via debug button (tidak bisa CI).
+
+### Fixed
+- CI analyze prefer_const_declarations di test Fase 8 (commit f68f8df).
+- Build: media3 1.5.1 gagal checkReleaseAarMetadata (butuh compileSdk 35) → turun ke 1.4.1
+  (commit b7fb07d).
+- Kotlin compile errors: non-null default media metadata (setMediaId/setTitle/setArtist),
+  buildStateMap Map<String,Any?> (null error), single MediaSession release (commit ca9bd6f).
+
 ## [1.0.0+20] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 7 DONE, Next Phase Fase 8 (Kotlin AudioService), link APK/release v1.0.0+19
