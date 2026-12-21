@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0+18] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 6 DONE, Next Phase Fase 7, link APK/release v1.0.0+17
+  (build 1.0.0+18 docs-only, kode/APK sama).
+
+## [1.0.0+17] — 2026-12-21
+### Added
+- Spotify metadata API (metadata-only, tanpa playback): `DeezerTrack` and
+  `SpotifyTrackInfo` models, `SpotifyMetaException`, `SpotifyMetaConstants`,
+  `DeezerClient`, `ItunesClient`, `SpotifyOembed` (oEmbed + `__NEXT_DATA__`
+  embed scrape) and `SpotifyMetaApi` (`searchSpotify` with Deezer → iTunes
+  fallback and limit clamp, `getSpotifyTrackInfo`); fixtures, 17 offline tests
+  (parsing, 500 mapping, fallback, empty query, limit clamp, oEmbed/embed
+  precedence and graceful degradation), and 4 tagged live tests (auto-skip).
+
+### Fixed
+- Resolve analyze errors: `HttpClientAdapter` implemented (not extended) with
+  `close({bool force})`, const constructors, and local identifier rename.
+
 ## [1.0.0+16] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 5 DONE, Next Phase Fase 6, link APK/release v1.0.0+15

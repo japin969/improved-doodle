@@ -1,21 +1,21 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 5 — DONE
+Fase 6 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+15)
-- Run: #50807432574
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+15
-- Time: 2026-12-21T13:12Z
-- Note: commit 1.0.0+16 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+15.
+- Status: SUCCESS (code build 1.0.0+17)
+- Run: #50813616844
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+17
+- Time: 2026-12-21T13:45Z
+- Note: commit 1.0.0+18 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+17.
 
 ## Last Test Report (from HP)
 - Status: (menunggu)
 - Notes: —
 
 ## Next Phase
-Fase 6 — Spotify Meta (Deezer/iTunes/oEmbed)
+Fase 7 — Search Repository (merge YTMusic + Deezer, dedup by videoId)
 
 ## Notes
 - GitHub signing secrets belum di-set. Build release memakai debug signing fallback
@@ -36,3 +36,5 @@ Fase 6 — Spotify Meta (Deezer/iTunes/oEmbed)
 - Build 1.0.0+14 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+13.
 - Build 1.0.0+15 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+15. Fase 5: getPlaylistOrAlbum (normalisasi VL + continuation), getArtist, getLyrics (reuse _fetchLyricsByBrowseId) + 3 model + fixture/12 test offline + 3 live test; helper fake dipindah ke test/helpers (Fase 4 test tetap lulus); live tetap di-skip.
 - Build 1.0.0+16 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+15.
+- Build 1.0.0+17 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+17. Fase 6: Deezer/iTunes/oEmbed/SpotifyMetaApi (metadata-only, fallback Deezer→iTunes, oEmbed+embed scrape) + 2 model + exception/constants + 17 test offline + 4 live test; analyze diperbaiki (fake adapter implements/close signature, const, identifier) di 2 commit fix.
+- Build 1.0.0+18 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+17.
