@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0+5] — 2026-12-21
+### Fixed
+- Reference `proguard-rules.pro` in the release build type and add
+  `-dontwarn com.google.android.play.core.**` plus keep rules for Flutter's
+  deferred components, so R8 no longer fails on missing optional Play Core
+  classes (`minifyEnabled true`).
+
 ## [1.0.0+4] — 2026-12-21
 ### Fixed
 - Add missing `android/app/src/main/res/xml/network_security_config.xml`,
