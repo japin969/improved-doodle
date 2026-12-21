@@ -67,7 +67,7 @@ class YtMusicApi {
       );
     }
 
-    return const YtBrowsePage(sections: <YtSection>[]);
+    return const YtBrowsePage(sections: []);
   }
 
   Future<YtBrowsePage> getHome() => browsePage('FEmusic_home');

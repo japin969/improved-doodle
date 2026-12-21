@@ -23,7 +23,7 @@ void main() {
             '${page.sections.take(5).map((section) => section.title).join(' | ')}');
       },
       tags: const <String>['live'],
-      timeout: const Duration(seconds: 30),
+      timeout: const Timeout(Duration(seconds: 30)),
     );
 
     test(
@@ -43,7 +43,7 @@ void main() {
             'items=${page2.totalItems}');
       },
       tags: const <String>['live'],
-      timeout: const Duration(seconds: 30),
+      timeout: const Timeout(Duration(seconds: 30)),
     );
 
     test(
@@ -56,7 +56,7 @@ void main() {
             'items=${page.totalItems}');
       },
       tags: const <String>['live'],
-      timeout: const Duration(seconds: 30),
+      timeout: const Timeout(Duration(seconds: 30)),
     );
 
     test(
@@ -68,7 +68,7 @@ void main() {
             'items=${page.totalItems}');
       },
       tags: const <String>['live'],
-      timeout: const Duration(seconds: 30),
+      timeout: const Timeout(Duration(seconds: 30)),
     );
 
     test(
@@ -80,7 +80,7 @@ void main() {
             'items=${page.totalItems}');
       },
       tags: const <String>['live'],
-      timeout: const Duration(seconds: 30),
+      timeout: const Timeout(Duration(seconds: 30)),
     );
   });
 }
