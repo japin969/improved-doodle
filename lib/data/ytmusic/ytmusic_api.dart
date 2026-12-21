@@ -1,8 +1,13 @@
+import '../models/yt_audio_format.dart';
 import '../models/yt_browse_page.dart';
+import '../models/yt_lyrics.dart';
+import '../models/yt_play_result.dart';
 import '../models/yt_search_page.dart';
 import '../models/yt_search_shelf.dart';
+import '../models/yt_section.dart';
 import '../models/yt_top_result.dart';
 import '../models/yt_track.dart';
+import '../models/yt_thumbnail.dart';
 import '../models/yt_suggest_result.dart';
 import 'ytmusic_constants.dart';
 import 'ytmusic_client.dart';
@@ -230,6 +235,249 @@ class YtMusicApi {
       suggestions: suggestions,
       entities: entities,
     );
+  }
+
+  /// Play satu track: fetch `next` + `player` paralel, lalu lyrics + related
+  /// paralel. Kalau player gagal, return metadata/queue/related tanpa stream
+  /// (streamUrl null) — tidak throw.
+  Future<YtPlayResult> playTrack(String videoId) async {
+    final nextBody = <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+      'videoId': videoId,
+      'isAudioOnly': true,
+    };
+    final playerBody = <String, dynamic>{
+      'context': YtMusicConstants.androidMusicContext(),
+      'videoId': videoId,
+    };
+
+    final results = await Future.wait<Map<String, dynamic>>([
+      client.post('next', nextBody),
+      client
+          .post(
+            'player',
+            playerBody,
+            userAgent: YtMusicConstants.androidMusicUserAgent,
+          )
+          .catchError((Object error) => <String, dynamic>{}),
+    ]);
+    final nextData = results[0];
+    final playerData = results[1];
+
+    final tabs = _asList(_deep(nextData, const [
+          'contents',
+          'singleColumnMusicWatchNextResultsRenderer',
+          'tabbedRenderer',
+          'watchNextTabbedResultsRenderer',
+          'tabs',
+        ])) ??
+        <dynamic>[];
+
+    final queue = <YtTrack>[];
+    if (tabs.isNotEmpty) {
+      final firstTab = _asMap(tabs[0]);
+      final queueRenderer = firstTab == null
+          ? null
+          : _asMap(_deep(firstTab, const [
+              'tabRenderer',
+              'content',
+              'musicQueueRenderer',
+              'content',
+              'playlistPanelRenderer',
+            ]));
+      for (final raw in _asList(queueRenderer?['contents']) ?? <dynamic>[]) {
+        final item = _asMap(raw);
+        final video =
+            item == null ? null : _asMap(item['playlistPanelVideoRenderer']);
+        if (video == null) continue;
+        final thumbs = YtMusicParser.getThumbnails(video['thumbnail']);
+        queue.add(YtTrack(
+          videoId: video['videoId'] as String?,
+          title: YtMusicParser.getText(video['title']),
+          subtitle: YtMusicParser.getText(
+            video['longBylineText'] ?? video['shortBylineText'],
+          ),
+          extra: YtMusicParser.getText(video['lengthText']),
+          banner: YtMusicParser.pickBestBanner(thumbs),
+          thumbnails: thumbs,
+        ));
+      }
+    }
+
+    final lyricsBrowseId = tabs.length > 1 ? _browseIdFromTab(tabs[1]) : null;
+    final relatedBrowseId =
+        (tabs.length > 3 ? _browseIdFromTab(tabs[3]) : null) ??
+            (tabs.length > 2 ? _browseIdFromTab(tabs[2]) : null);
+
+    final lyricsFuture = lyricsBrowseId != null
+        ? _fetchLyricsByBrowseId(lyricsBrowseId).catchError(
+            (Object error) => null,
+          )
+        : Future<YtLyrics?>.value(null);
+    final relatedFuture = relatedBrowseId != null
+        ? _fetchRelatedByBrowseId(relatedBrowseId).catchError(
+            (Object error) => <YtSection>[],
+          )
+        : Future<List<YtSection>>.value(<YtSection>[]);
+
+    final results2 = await Future.wait<Object?>([lyricsFuture, relatedFuture]);
+    final lyrics = results2[0] == null ? null : results2[0] as YtLyrics;
+    final related =
+        results2[1] == null ? <YtSection>[] : results2[1] as List<YtSection>;
+
+    final streaming = _asMap(playerData['streamingData']);
+    final adaptive = _asList(streaming?['adaptiveFormats']) ?? <dynamic>[];
+    final audioFormats = <YtAudioFormat>[];
+    for (final raw in adaptive) {
+      final format = _asMap(raw);
+      if (format == null) continue;
+      final url = format['url'];
+      if (url is! String) continue;
+      final mimeType = format['mimeType'] as String? ?? '';
+      if (!mimeType.startsWith('audio/')) continue;
+      audioFormats.add(YtAudioFormat(
+        itag: (format['itag'] as num?)?.toInt(),
+        mimeType: mimeType,
+        bitrate: (format['bitrate'] as num?)?.toInt(),
+        audioQuality: format['audioQuality'] as String?,
+        contentLength: format['contentLength'] == null
+            ? null
+            : int.tryParse(format['contentLength'].toString()),
+        url: url,
+      ));
+    }
+    audioFormats.sort((a, b) {
+      final rankCompare = _audioRank(a).compareTo(_audioRank(b));
+      if (rankCompare != 0) return rankCompare;
+      return (b.bitrate ?? 0).compareTo(a.bitrate ?? 0);
+    });
+    final streamUrl = _pickStreamUrl(audioFormats);
+
+    final videoDetails = _asMap(playerData['videoDetails']);
+    final currentTrack = queue.isNotEmpty ? queue[0] : null;
+    final title = (videoDetails?['title'] as String?) ?? currentTrack?.title;
+    final artist =
+        (videoDetails?['author'] as String?) ?? currentTrack?.subtitle;
+    var duration = currentTrack?.extra;
+    if ((duration == null || duration.isEmpty) && videoDetails != null) {
+      final lengthSeconds = int.tryParse('${videoDetails['lengthSeconds']}');
+      if (lengthSeconds != null && lengthSeconds > 0) {
+        duration = '${lengthSeconds ~/ 60}:'
+            '${(lengthSeconds % 60).toString().padLeft(2, '0')}';
+      }
+    }
+    final vdThumbs = YtMusicParser.getThumbnails(videoDetails?['thumbnail']);
+    final thumbs = vdThumbs.isNotEmpty
+        ? vdThumbs
+        : (currentTrack?.thumbnails ?? const <YtThumbnail>[]);
+    final banner = YtMusicParser.pickBestBanner(thumbs);
+
+    return YtPlayResult(
+      videoId: videoId,
+      title: title,
+      artist: artist,
+      duration: duration,
+      banner: banner,
+      thumbnails: thumbs,
+      streamUrl: streamUrl,
+      audioFormats: audioFormats,
+      lyrics: lyrics,
+      queue: queue,
+      related: related,
+    );
+  }
+
+  String? _browseIdFromTab(dynamic tab) {
+    final tabMap = _asMap(tab);
+    if (tabMap == null) return null;
+    final endpoint = _asMap(_asMap(tabMap['tabRenderer'])?['endpoint']);
+    return _asMap(endpoint?['browseEndpoint'])?['browseId'] as String?;
+  }
+
+  static int _audioRank(YtAudioFormat format) {
+    if (format.isM4a) return 0;
+    if (format.isWebm) return 1;
+    return 2;
+  }
+
+  String? _pickStreamUrl(List<YtAudioFormat> formats) {
+    if (formats.isEmpty) return null;
+    final m4a = formats.where((YtAudioFormat f) => f.isM4a).toList()
+      ..sort((a, b) => (b.bitrate ?? 0).compareTo(a.bitrate ?? 0));
+    if (m4a.isNotEmpty) return m4a.first.url;
+    final webm = formats.where((YtAudioFormat f) => f.isWebm).toList()
+      ..sort((a, b) => (b.bitrate ?? 0).compareTo(a.bitrate ?? 0));
+    if (webm.isNotEmpty) return webm.first.url;
+    final sorted = [...formats]..sort(
+        (a, b) => (b.bitrate ?? 0).compareTo(a.bitrate ?? 0),
+      );
+    return sorted.first.url;
+  }
+
+  Future<YtLyrics?> _fetchLyricsByBrowseId(String browseId) async {
+    final data = await client.post('browse', <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+      'browseId': browseId,
+    });
+    final sectionList = _asMap(
+      _deep(data, const ['contents', 'sectionListRenderer']),
+    );
+    final sections = _asList(sectionList?['contents']) ?? <dynamic>[];
+    if (sections.isEmpty) return null;
+    final section = _asMap(sections[0]);
+    if (section == null) return null;
+
+    final description = _asMap(section['musicDescriptionShelfRenderer']);
+    if (description != null) {
+      return YtLyrics(
+        browseId: browseId,
+        synced: false,
+        text: YtMusicParser.getText(description['description']),
+        source: YtMusicParser.getText(description['footer']),
+      );
+    }
+
+    final timed = _asMap(section['musicTimedLyricsRenderer']);
+    if (timed != null) {
+      final lines = <YtLyricsLine>[];
+      for (final raw in _asList(timed['timedLyricsData']) ?? <dynamic>[]) {
+        final line = _asMap(raw);
+        if (line == null) continue;
+        final cue = _asMap(line['cueRange']);
+        lines.add(YtLyricsLine(
+          text: line['lyricLine'] is String ? line['lyricLine'] as String : '',
+          startMs: int.tryParse(
+                cue?['startTimeMilliseconds']?.toString() ?? '0',
+              ) ??
+              0,
+          endMs: int.tryParse(
+                cue?['endTimeMilliseconds']?.toString() ?? '0',
+              ) ??
+              0,
+        ));
+      }
+      return YtLyrics(
+        browseId: browseId,
+        synced: true,
+        text: lines.map((YtLyricsLine line) => line.text).join('\n'),
+        lines: lines,
+        source: YtMusicParser.getText(timed['sourceMessage']),
+      );
+    }
+
+    return null;
+  }
+
+  Future<List<YtSection>> _fetchRelatedByBrowseId(String browseId) async {
+    final data = await client.post('browse', <String, dynamic>{
+      'context': YtMusicConstants.webRemixContext(),
+      'browseId': browseId,
+    });
+    final sectionList = _asMap(
+      _deep(data, const ['contents', 'sectionListRenderer']),
+    );
+    final contents = _asList(sectionList?['contents']) ?? <dynamic>[];
+    return YtMusicParser.parseShelvesFromContents(contents);
   }
 
   _ParsedSearchContents _parseSearchContents(
