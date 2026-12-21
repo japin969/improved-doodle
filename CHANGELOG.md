@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0+7] — 2026-12-21
+### Added
+- YTMusic foundation: `YtMusicConstants` (Web Remix/Android Music contexts, user
+  agents, search filter params), `YtMusicClient` (POST with retry, timeouts and
+  typed errors), `YtMusicParser` (`getText`, `getThumbnails`, `pickBestBanner`,
+  `parseMusicItem`, `parseShelvesFromContents`), minimal models
+  (`YtThumbnail`, `YtTrack`, `YtSection`, artist/album refs), offline fixtures,
+  and parser/client unit tests.
+
 ## [1.0.0+6] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 0 DONE, link APK/release v1.0.0+5 (build 1.0.0+6 docs-only, kode sama).
