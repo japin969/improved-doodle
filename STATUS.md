@@ -4,11 +4,11 @@
 Fase 8 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+21)
-- Run: #50844068084 (Build APK) / #50844067991 (CI analyze+test)
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+21
-- Time: 2026-12-21T16:20Z
-- Note: Fase 8 code = commits 3ed21b2 (initial) → f68f8df (analyze const) → b7fb07d (media3 1.5.1→1.4.1 karena butuh compileSdk 35) → ca9bd6f (Kotlin compile fix). Build ca9bd6f SUKSES. Docs rebuild 1.0.0+22 akan update STATUS/CHANGELOG (APK sama dengan +21).
+- Status: SUCCESS (code build 1.0.0+23)
+- Run: #50849787049 (Build APK) / #50849787251 (CI analyze+test)
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+23
+- Time: 2026-12-21T16:50Z
+- Note: PATCH Fase 4+8 (playTrack streamUrl null di device) = commit cde545b, build 1 percobaan SUKSES (CI+build hijau, release v1.0.0+23). Multi-client fallback + extraHeaders + ciphered/formats + diagnostics; 13 play test pass (4 baru). Docs rebuild 1.0.0+24 update STATUS/CHANGELOG (APK sama dengan +23).
 
 ## Last Test Report (from HP)
 - Status: (menunggu)
@@ -40,3 +40,9 @@ Fase 9 — UI Home/Search/Player lengkap
 - Build 1.0.0+18 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+17.
 - Build 1.0.0+19 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+19. Fase 7: SearchRepository (merge YTMusic searchPage + Deezer/iTunes via SpotifyMetaApi.searchSpotify, fuzzy enrichment FuzzyMatch title>=0.8/artist>=0.7, dedup by videoId per shelf + global, continuation YTMusic-only tanpa enrichment, enrich:false bypass, graceful Deezer failure, YTMusic failure propagate) + 3 model (UnifiedTrack/UnifiedSearchShelf/UnifiedSearchPage) + fuzzy_match.dart + fake_apis helper + fixture + 20 test offline (fuzzy 8, unified_track 4, repository 8) + 5 live test tag `live` (skip default). Analyze diperbaiki (const declarations/unnecessary_const) di 2 commit fix (da22767, 9a243b2). Live test dijalankan manual: `flutter test --tags live`.
 - Build 1.0.0+21 SUKSES run final (ca9bd6f): analyze + test + release v1.0.0+21. Fase 8: Kotlin AudioService (Media3 MediaSessionService + ExoPlayer) + AudioChannelBridge (MethodChannel jaylircy/audio_methods + EventChannel jaylircy/audio_events, 500ms tick, initial snapshot, error state) + DeviceInfoHandler (jaylircy/device_info); MainActivity wired + release onDestroy; Manifest (FOREGROUND_SERVICE_MEDIA_PLAYBACK/POST_NOTIFICATIONS/WAKE_LOCK + service mediaPlayback); build.gradle media3 1.4.1 (1.5.1 butuh compileSdk 35); proguard keep guava; Dart: AudioItem/PlaybackState/DeviceInfo + AudioChannel + DeviceInfoService + performance_config FutureProvider + main.dart initialize + Profile TEMPORARY debug button (playTrack fJ9rUzIMcZQ → setQueue → play → live stream); 17 test offline. 3 iterasi build fix: analyze const (f68f8df), media3 1.5.1→1.4.1 (b7fb07d), Kotlin compile non-null/Map<String,Any?>/single release (ca9bd6f). Audio VERIFIKASI WAJIB di HP fisik via tombol debug Profile (tidak bisa CI).
+- Patch 1.0.0+23 SUKSES run 1 (cde545b): playTrack multi-client fallback
+  (ANDROID_MUSIC/ANDROID_VR/IOS/WEB_REMIX) + extraHeaders + ciphered/formats handling
+  + YtPlayResult diagnostics + Profile debug (diagnostics + tombol test 2 dQw4w9WgXcQ).
+  4 test baru, 13 play test pass. CI #50849787251 + Build APK #50849787049 SUKSES +
+  release v1.0.0+23. Audio verifikasi HP via tombol debug (fJ9rUzIMcZQ / dQw4w9WgXcQ)
+  — tunggu laporan user. Docs rebuild 1.0.0+24 (STATUS/CHANGELOG, APK sama).

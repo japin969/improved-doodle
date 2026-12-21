@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0+24] — 2026-12-21
+### Docs
+- Update STATUS.md + CHANGELOG: patch playTrack fallback (build 1.0.0+24 docs-only,
+  kode/APK sama dengan 1.0.0+23).
+
+## [1.0.0+23] — 2026-12-21
+### Fixed
+- playTrack `streamUrl == null` di device (patch Fase 4+8): multi-client fallback
+  (ANDROID_MUSIC -> ANDROID_VR -> IOS -> WEB_REMIX) dengan header client per klien
+  (`X-YouTube-Client-Name/Version`) via `YtMusicClient.post` extraHeaders/queryParams
+  (default-compatible); parse `adaptiveFormats` lalu `formats` (legacy); hitung
+  ciphered (signatureCipher tanpa url) tanpa crash; merge+dedup audioFormats by url;
+  stop di client pertama dengan URL langsung; `_pickStreamUrl` tetap (m4a>webm>other,
+  bitrate desc). Tambahan diagnostik `YtPlayResult` (successfulClient/cipheredCount/
+  hasStreamingData/debugErrors) tampil di tombol debug Profile + tombol test 2
+  (dQw4w9WgXcQ). Fixtures (playerFixtureCiphered/FormatsOnly) + fake (playerResponses,
+  record headers) + 4 test baru (VR fallback, all-ciphered, formats-only, extraHeaders)
+  — 13 play test pass. CI+build hijau di cde545b (1 percobaan, no patch).
+
 ## [1.0.0+22] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 8 DONE, Next Phase Fase 9 (UI Home/Search/Player), link APK/release v1.0.0+21
