@@ -37,7 +37,7 @@ class FakeDioAdapter implements HttpClientAdapter {
   final List<FakeCall> calls;
 
   @override
-  void close() {}
+  void close({bool force = false}) {}
 
   @override
   Future<ResponseBody> fetch(
