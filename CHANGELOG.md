@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.0+16] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 5 DONE, Next Phase Fase 6, link APK/release v1.0.0+15
+  (build 1.0.0+16 docs-only, kode/APK sama).
+
+## [1.0.0+15] — 2026-12-21
+### Added
+- YTMusic standalone API: `YtAlbumResult`, `YtArtistResult`, `YtLyricsResult`
+  models; `getPlaylistOrAlbum` (PL/RD/OL → VL normalization, page 1 header +
+  tracks, continuation via `musicPlaylistShelfContinuation`/
+  `sectionListContinuation`), `getArtist` (immersive/visual header + sections),
+  `getLyrics` (next → reuse `_fetchLyricsByBrowseId`); shared
+  `FakeYtMusicClientMultiple` helper with continuation keys; 12 offline tests
+  and 3 tagged live tests (auto-skip).
+
 ## [1.0.0+14] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 4 DONE, Next Phase Fase 5, link APK/release v1.0.0+13

@@ -1,21 +1,21 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 4 — DONE
+Fase 5 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+13)
-- Run: #50802819315
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+13
-- Time: 2026-12-21T12:44Z
-- Note: commit 1.0.0+14 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+13.
+- Status: SUCCESS (code build 1.0.0+15)
+- Run: #50807432574
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+15
+- Time: 2026-12-21T13:12Z
+- Note: commit 1.0.0+16 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+15.
 
 ## Last Test Report (from HP)
 - Status: (menunggu)
 - Notes: —
 
 ## Next Phase
-Fase 5 — YTMusic Album/Artist/Lyrics (getPlaylistOrAlbum/getArtist/getLyrics)
+Fase 6 — Spotify Meta (Deezer/iTunes/oEmbed)
 
 ## Notes
 - GitHub signing secrets belum di-set. Build release memakai debug signing fallback
@@ -34,3 +34,5 @@ Fase 5 — YTMusic Album/Artist/Lyrics (getPlaylistOrAlbum/getArtist/getLyrics)
 - Build 1.0.0+12 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+11.
 - Build 1.0.0+13 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+13. Fase 4: playTrack (next+player paralel, UA Android Music, queue/related/lyrics, stream pilihan m4a/webm, graceful degradation) + 3 model + 9 test offline + 3 live test; live tetap di-skip.
 - Build 1.0.0+14 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+13.
+- Build 1.0.0+15 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+15. Fase 5: getPlaylistOrAlbum (normalisasi VL + continuation), getArtist, getLyrics (reuse _fetchLyricsByBrowseId) + 3 model + fixture/12 test offline + 3 live test; helper fake dipindah ke test/helpers (Fase 4 test tetap lulus); live tetap di-skip.
+- Build 1.0.0+16 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+15.
