@@ -1,0 +1,4 @@
+-keep class com.jaylircy.app.** { *; }
+-keep class androidx.media3.** { *; }
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }

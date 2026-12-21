@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0+4] — 2026-12-21
+### Fixed
+- Add missing `android/app/src/main/res/xml/network_security_config.xml`,
+  `android/app/proguard-rules.pro`, and `android/key.properties.example`
+  (lost during Android scaffolding; release build failed linking
+  `xml/network_security_config`).
+
 ## [1.0.0+3] — 2026-12-21
 ### Fixed
 - Rebuild after transient Maven Central HTTP 429 (Too Many Requests) during Gradle
