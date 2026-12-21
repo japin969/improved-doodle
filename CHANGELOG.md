@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.0.0+20] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 7 DONE, Next Phase Fase 8 (Kotlin AudioService), link APK/release v1.0.0+19
+  (build 1.0.0+20 docs-only, kode/APK sama dengan 1.0.0+19).
+
+## [1.0.0+19] — 2026-12-21
+### Added
+- SearchRepository (Fase 7): merge YTMusic `searchPage` + Deezer/iTunes via
+  `SpotifyMetaApi.searchSpotify`, fuzzy enrichment (`FuzzyMatch`: normalize,
+  Levenshtein similarity, artistScore, findBestDeezerMatch title>=0.8/artist>=0.7),
+  dedup by `videoId` per shelf + global items, continuation (YTMusic only, tanpa
+  enrichment), `enrich: false` bypass, graceful Deezer failure (YTMusic failure
+  propagate), `enrichedCount`/`deezerCandidateCount`.
+- Models: `UnifiedTrack`, `UnifiedSearchShelf`, `UnifiedSearchPage`
+  (`lib/data/models/`).
+- `lib/data/repositories/fuzzy_match.dart` (pure utility) and
+  `lib/data/repositories/search_repository.dart`.
+- Test helpers `test/helpers/fake_apis.dart` + `test/fixtures/search_repository_fixtures.dart`.
+- 20 offline tests (`fuzzy_match_test` 8, `unified_track_test` 4,
+  `search_repository_test` 8: enrich/count, Deezer-fail graceful, YTMusic propagate,
+  continuation skip, enrich:false, dedup by videoId, topResult, multi-shelf) and
+  5 tagged live tests (`search_repository_live_test`, skip default; run `flutter test --tags live`).
+
+### Fixed
+- CI analyze infos `prefer_const_constructors`/`prefer_const_declarations`/
+  `unnecessary_const` di test Fase 7 (2 commit fix: da22767, 9a243b2).
+
 ## [1.0.0+18] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 6 DONE, Next Phase Fase 7, link APK/release v1.0.0+17

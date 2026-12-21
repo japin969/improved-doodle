@@ -1,21 +1,21 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 6 — DONE
+Fase 7 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+17)
-- Run: #50813616844
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+17
-- Time: 2026-12-21T13:45Z
-- Note: commit 1.0.0+18 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+17.
+- Status: SUCCESS (code build 1.0.0+19)
+- Run: #50819629929 (Build APK) / #50819630010 (CI analyze+test)
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+19
+- Time: 2026-12-21T14:17Z
+- Note: 1.0.0+19 commit `9a243b2` (2 fix analyze const). Run 1 (6549484) gagal analyze infos prefer_const_constructors; diperbaiki di da22767 + 9a243b2, build ulang SUKSES. Docs rebuild 1.0.0+20 akan update STATUS/CHANGELOG (APK sama dengan +19).
 
 ## Last Test Report (from HP)
 - Status: (menunggu)
 - Notes: —
 
 ## Next Phase
-Fase 7 — Search Repository (merge YTMusic + Deezer, dedup by videoId)
+Fase 8 — Kotlin AudioService (MediaSessionService + ExoPlayer + MethodChannel + EventChannel + DeviceInfo)
 
 ## Notes
 - GitHub signing secrets belum di-set. Build release memakai debug signing fallback
@@ -38,3 +38,4 @@ Fase 7 — Search Repository (merge YTMusic + Deezer, dedup by videoId)
 - Build 1.0.0+16 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+15.
 - Build 1.0.0+17 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+17. Fase 6: Deezer/iTunes/oEmbed/SpotifyMetaApi (metadata-only, fallback Deezer→iTunes, oEmbed+embed scrape) + 2 model + exception/constants + 17 test offline + 4 live test; analyze diperbaiki (fake adapter implements/close signature, const, identifier) di 2 commit fix.
 - Build 1.0.0+18 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+17.
+- Build 1.0.0+19 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+19. Fase 7: SearchRepository (merge YTMusic searchPage + Deezer/iTunes via SpotifyMetaApi.searchSpotify, fuzzy enrichment FuzzyMatch title>=0.8/artist>=0.7, dedup by videoId per shelf + global, continuation YTMusic-only tanpa enrichment, enrich:false bypass, graceful Deezer failure, YTMusic failure propagate) + 3 model (UnifiedTrack/UnifiedSearchShelf/UnifiedSearchPage) + fuzzy_match.dart + fake_apis helper + fixture + 20 test offline (fuzzy 8, unified_track 4, repository 8) + 5 live test tag `live` (skip default). Analyze diperbaiki (const declarations/unnecessary_const) di 2 commit fix (da22767, 9a243b2). Live test dijalankan manual: `flutter test --tags live`.
