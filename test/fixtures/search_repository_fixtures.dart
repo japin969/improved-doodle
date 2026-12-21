@@ -52,7 +52,7 @@ DeezerTrack deezerTrackBuilder({
   );
 }
 
-final YtTopResult sampleTopResult = const YtTopResult(
+const YtTopResult sampleTopResult = YtTopResult(
   title: 'Tulus',
   subtitle: 'Artis',
   browseId: 'UC_TEST_ARTIST',

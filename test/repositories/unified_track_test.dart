@@ -51,12 +51,12 @@ void main() {
     });
 
     test('uses banner when available', () {
-      final yt = const YtTrack(
+      const yt = YtTrack(
         videoId: 'V3',
         title: 'Banner',
         subtitle: 'Artist',
         banner: 'https://img/banner.jpg',
-        thumbnails: const <YtThumbnail>[
+        thumbnails: <YtThumbnail>[
           YtThumbnail(url: 'https://img/1.jpg'),
         ],
       );
