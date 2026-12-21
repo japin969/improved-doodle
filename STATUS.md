@@ -1,13 +1,14 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 2 — YTMusic Browse (in progress, build 1.0.0+9 pending)
+Fase 2 — DONE
 
 ## Last Build
-- Status: (di-build 1.0.0+9)
-- Run: —
-- APK: —
-- Time: —
+- Status: SUCCESS (code build 1.0.0+9)
+- Run: #50780163977
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+9
+- Time: 2026-12-21T10:30Z
+- Note: commit 1.0.0+10 hanya update STATUS/CHANGELOG (docs), kode/APK sama dengan 1.0.0+9.
 
 ## Last Test Report (from HP)
 - Status: (menunggu)
@@ -25,5 +26,7 @@ Fase 3 — YTMusic Search
 - Build 1.0.0+3 gagal: `network_security_config.xml` tidak ada — ditambah di 1.0.0+4.
 - Build 1.0.0+4 gagal: R8 missing classes Google Play Core — proguard + `-dontwarn` ditambah di 1.0.0+5.
 - Build 1.0.0+5 SUKSES: APK + GitHub Release v1.0.0+5 (app-release.apk, ~38 MB, obfuscated).
-- Build 1.0.0+7 run 1 gagal: analyze info `dangling_library_doc_comments` di fixtures — diperbaiki di commit 123aa4d, build ulang SUKSES (run #50743496627) + release v1.0.0+7. Parser + client test lulus.
+- Build 1.0.0+7 run 1 gagal: analyze info `dangling_library_doc_comments` — diperbaiki di 123aa4d, build ulang SUKSES + release v1.0.0+7.
 - Build 1.0.0+8 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+7.
+- Build 1.0.0+9 run 1 gagal: analyze errors (`YtSection` type, `Timeout` param) — diperbaiki di d24b05c, build ulang SUKSES (run #50780163977) + release v1.0.0+9. api_test lulus; live test di-skip via dart_test.yaml.
+- Build 1.0.0+10 docs-only (STATUS/CHANGELOG), kode/APK sama dengan 1.0.0+9.

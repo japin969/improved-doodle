@@ -1,11 +1,20 @@
 # Changelog
 
+## [1.0.0+10] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 2 DONE, Next Phase Fase 3, link APK/release v1.0.0+9
+  (build 1.0.0+10 docs-only, kode/APK sama).
+
 ## [1.0.0+9] — 2026-12-21
 ### Added
 - YTMusic browse API: `YtBrowsePage` model, `YtMusicApi.browsePage` with
   continuation/params handling and `getHome`/`getExplore`/`getCharts`/`getMoods`,
   browse fixtures, offline API tests, tagged live tests, and `dart_test.yaml`
   (live tag skipped by default).
+
+### Fixed
+- Resolve analyze errors: `YtSection` type in empty page and `Timeout` type for
+  test timeouts (commit d24b05c).
 
 ## [1.0.0+8] — 2026-12-21
 ### Docs
