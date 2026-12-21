@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.0+8] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 1 DONE, Next Phase Fase 2, link APK/release v1.0.0+7
+  (build 1.0.0+8 docs-only, kode/APK sama).
+
 ## [1.0.0+7] — 2026-12-21
 ### Added
 - YTMusic foundation: `YtMusicConstants` (Web Remix/Android Music contexts, user
