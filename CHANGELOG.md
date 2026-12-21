@@ -9,6 +9,9 @@
   (`YtThumbnail`, `YtTrack`, `YtSection`, artist/album refs), offline fixtures,
   and parser/client unit tests.
 
+### Fixed
+- Resolve `dangling_library_doc_comments` analyze info in the fixtures file.
+
 ## [1.0.0+6] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 0 DONE, link APK/release v1.0.0+5 (build 1.0.0+6 docs-only, kode sama).

@@ -1,7 +1,7 @@
-/// Fixture offline untuk parser YTMusic.
-///
-/// Struktur key sengaja disamakan dengan respons YouTube Music.
-/// Tidak ada network; semua data statis.
+// Fixture offline untuk parser YTMusic.
+//
+// Struktur key sengaja disamakan dengan respons YouTube Music.
+// Tidak ada network; semua data statis.
 
 /// 1. musicResponsiveListItemRenderer — lagu dengan videoId, 2 artist, 1 album.
 final Map<String, dynamic> fixtureResponsiveSong = <String, dynamic>{
