@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0+9] — 2026-12-21
+### Added
+- YTMusic browse API: `YtBrowsePage` model, `YtMusicApi.browsePage` with
+  continuation/params handling and `getHome`/`getExplore`/`getCharts`/`getMoods`,
+  browse fixtures, offline API tests, tagged live tests, and `dart_test.yaml`
+  (live tag skipped by default).
+
 ## [1.0.0+8] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 1 DONE, Next Phase Fase 2, link APK/release v1.0.0+7
