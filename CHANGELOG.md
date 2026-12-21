@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0+12] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 3 DONE, Next Phase Fase 4, link APK/release v1.0.0+11
+  (build 1.0.0+12 docs-only, kode/APK sama).
+
+## [1.0.0+11] — 2026-12-21
+### Added
+- YTMusic search API: `YtTopResult`, `YtSearchShelf`, `YtSearchPage` and
+  `YtSuggestResult` models; `YtMusicApi.searchPage` (Path A tabbed search +
+  Path B continuationContents: `sectionListContinuation` dan
+  `musicShelfContinuation`), `searchMusic`, and `getSearchSuggestions` (text +
+  entity suggestions), search fixtures, offline API tests, and tagged live
+  tests (auto-skip via `dart_test.yaml`).
+
 ## [1.0.0+10] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 2 DONE, Next Phase Fase 3, link APK/release v1.0.0+9
