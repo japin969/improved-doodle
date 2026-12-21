@@ -214,5 +214,85 @@ void main() {
       expect(result.queue, hasLength(1));
       expect(result.streamUrl, 'https://example.com/m4a-high');
     });
+
+    test('player client 1 empty -> fallback ANDROID_VR returns m4a stream',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
+        playerResponses: <Map<String, dynamic>>[
+          playerFixtureEmpty,
+          playerFixture,
+        ],
+      );
+      final result = await YtMusicApi(client: fake).playTrack('x');
+
+      expect(result.streamUrl, 'https://example.com/m4a-high');
+      expect(result.successfulClient, 'ANDROID_VR');
+      expect(result.audioFormats, hasLength(4));
+
+      final playerIndices = <int>[
+        for (var i = 0; i < fake.endpoints.length; i++)
+          if (fake.endpoints[i] == 'player') i,
+      ];
+      expect(playerIndices, hasLength(2));
+      expect(fake.extraHeadersList[playerIndices[0]]!['X-YouTube-Client-Name'],
+          '21');
+      expect(fake.extraHeadersList[playerIndices[1]]!['X-YouTube-Client-Name'],
+          '28');
+    });
+
+    test(
+        'all clients cipered tanpa url -> streamUrl null, audioFormats kosong, no throw',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{
+          'next': nextFixtureSingleTab,
+          'player': playerFixtureCiphered,
+        },
+      );
+      final result = await YtMusicApi(client: fake).playTrack('x');
+
+      expect(result.streamUrl, isNull);
+      expect(result.hasStream, isFalse);
+      expect(result.audioFormats, isEmpty);
+      expect(result.cipheredCount, greaterThan(0));
+      expect(result.successfulClient, isNull);
+      expect(result.debugErrors, isEmpty); // semua respond, bukan error
+    });
+
+    test(
+        'adaptiveFormats kosong tapi formats ada audio m4a url -> streamUrl dari formats',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{
+          'next': nextFixtureSingleTab,
+          'player': playerFixtureFormatsOnly,
+        },
+      );
+      final result = await YtMusicApi(client: fake).playTrack('x');
+
+      expect(result.streamUrl, 'https://example.com/m4a-from-formats');
+      expect(result.audioFormats, hasLength(1));
+      expect(result.successfulClient, 'ANDROID_MUSIC');
+    });
+
+    test(
+        'player request kirim extraHeaders client (X-YouTube-Client-Name/Version)',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{
+          'next': nextFixtureSingleTab,
+          'player': playerFixture,
+        },
+      );
+      await YtMusicApi(client: fake).playTrack('x');
+
+      final playerIndex = fake.endpoints.indexOf('player');
+      final headers = fake.extraHeadersList[playerIndex]!;
+      expect(headers['X-YouTube-Client-Name'], '21');
+      expect(headers['X-YouTube-Client-Version'], '9.50.51');
+      expect(headers['Origin'], 'https://music.youtube.com');
+      expect(headers['Referer'], 'https://music.youtube.com/');
+    });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/audio_item.dart';
 import '../../data/models/playback_state.dart';
+import '../../data/models/yt_play_result.dart';
 import '../../data/ytmusic/ytmusic_api.dart';
 import '../../data/ytmusic/ytmusic_constants.dart';
 import '../../services/audio_channel.dart';
@@ -23,10 +24,13 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   static const String _testVideoId =
       'fJ9rUzIMcZQ'; // Rick Astley - Never Gonna Give You Up
+  static const String _testVideoId2 =
+      'dQw4w9WgXcQ'; // alternatif (juga Rick Astley)
 
   late final StreamSubscription<PlaybackState> _stateSub;
   PlaybackState _liveState = const PlaybackState();
   String _status = 'Belum diuji';
+  String _debugInfo = '—';
 
   @override
   void initState() {
@@ -47,13 +51,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _playTestTrack() async {
-    setState(() => _status = 'Fetching playTrack...');
+  Future<void> _playTestTrack(String videoId) async {
+    setState(() => _status = 'Fetching playTrack ($videoId)...');
     try {
       final api = YtMusicApi();
-      final result = await api.playTrack(_testVideoId);
+      final result = await api.playTrack(videoId);
+      _debugInfo = _diagnostics(result);
       if (!result.hasStream || result.streamUrl == null) {
-        setState(() => _status = 'ERROR: no streamUrl');
+        setState(() => _status = 'ERROR: no streamUrl (lihat debug di bawah)');
         return;
       }
       setState(() => _status = 'Initializing audio channel...');
@@ -70,10 +75,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
         userAgent: YtMusicConstants.defaultUserAgent,
       );
       await AudioChannel.play();
-      setState(() => _status = 'Playing — listen! (test: Rick Astley)');
+      setState(
+          () => _status = 'Playing — listen! (${result.title ?? videoId})');
     } catch (e) {
       setState(() => _status = 'ERROR: $e');
     }
+  }
+
+  /// Ringkasan diagnostik playTrack untuk tombol debug:
+  /// client pemenang, jumlah format audio, jumlah cipered, ada/tidak streamingData,
+  /// dan error per client (kalau semua gagal).
+  String _diagnostics(YtPlayResult result) {
+    final buffer = StringBuffer()
+      ..writeln('client=${result.successfulClient ?? '-'} '
+          'formats=${result.audioFormats.length} '
+          'ciphered=${result.cipheredCount} '
+          'streamingData=${result.hasStreamingData}');
+    if (result.debugErrors.isNotEmpty) {
+      buffer.writeln('errors: ${result.debugErrors.join(' | ')}');
+    }
+    return buffer.toString();
   }
 
   String _liveText() {
@@ -109,11 +130,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: _playTestTrack,
+            onPressed: () => _playTestTrack(_testVideoId),
             child: const Text('DEBUG: Play Test Track (fJ9rUzIMcZQ)'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => _playTestTrack(_testVideoId2),
+            child: const Text('DEBUG: Play Test 2 (dQw4w9WgXcQ)'),
           ),
           const SizedBox(height: 16),
           Text('Status: $_status'),
+          const SizedBox(height: 8),
+          Text(
+            _debugInfo,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          ),
           const SizedBox(height: 8),
           Text(_liveText()),
         ],

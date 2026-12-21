@@ -219,6 +219,46 @@ final Map<String, dynamic> playerFixtureNoM4a = <String, dynamic>{
 /// playerFixtureEmpty: tanpa streamingData/adaptiveFormats.
 final Map<String, dynamic> playerFixtureEmpty = <String, dynamic>{};
 
+/// playerFixtureCiphered: semua format audio cipered (signatureCipher, TANPA
+/// url) -> streamUrl harus null, audioFormats kosong, tidak throw.
+final Map<String, dynamic> playerFixtureCiphered = <String, dynamic>{
+  'videoDetails': <String, dynamic>{
+    'title': 'Hati-Hati',
+    'author': 'Tulus',
+    'lengthSeconds': '252',
+    'thumbnail': <String, dynamic>{'thumbnails': _thumbnails120},
+  },
+  'streamingData': <String, dynamic>{
+    'adaptiveFormats': <dynamic>[
+      <String, dynamic>{
+        'itag': 140,
+        'mimeType': 'audio/mp4',
+        'bitrate': 130000,
+        'contentLength': '123456',
+        'signatureCipher': 's=ABCDEF%3C49%3E',
+      },
+    ],
+  },
+};
+
+/// playerFixtureFormatsOnly: adaptiveFormats kosong, tapi streamingData.formats
+/// berisi audio m4a dengan url -> streamUrl diambil dari formats.
+final Map<String, dynamic> playerFixtureFormatsOnly = <String, dynamic>{
+  'videoDetails': <String, dynamic>{
+    'title': 'Hati-Hati',
+    'author': 'Tulus',
+    'lengthSeconds': '252',
+    'thumbnail': <String, dynamic>{'thumbnails': _thumbnails120},
+  },
+  'streamingData': <String, dynamic>{
+    'adaptiveFormats': <dynamic>[],
+    'formats': <dynamic>[
+      _audioFormat(140, 'audio/mp4', 'mp4a.40.2', 130000,
+          'https://example.com/m4a-from-formats'),
+    ],
+  },
+};
+
 /// lyricsBrowseDescriptionFixture: musicDescriptionShelfRenderer.
 final Map<String, dynamic> lyricsBrowseDescriptionFixture = <String, dynamic>{
   'contents': <String, dynamic>{

@@ -11,6 +11,8 @@ class NoopYtMusicClient extends YtMusicClient {
     String endpoint,
     Map<String, dynamic> body, {
     String? userAgent,
+    Map<String, String>? extraHeaders,
+    Map<String, String>? queryParams,
   }) async {
     throw StateError('NoopYtMusicClient.post should not be called');
   }

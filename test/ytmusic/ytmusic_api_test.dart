@@ -15,6 +15,8 @@ class FakeYtMusicClient extends YtMusicClient {
     String endpoint,
     Map<String, dynamic> body, {
     String? userAgent,
+    Map<String, String>? extraHeaders,
+    Map<String, String>? queryParams,
   }) async {
     bodies.add(body);
     return responses[endpoint]!;

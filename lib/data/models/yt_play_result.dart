@@ -18,6 +18,15 @@ class YtPlayResult {
   final List<YtTrack> queue; // current di index 0, lanjutnya next
   final List<YtSection> related;
 
+  /// Diagnostik Fase 4+8 patch: client player yang menghasilkan streamUrl
+  /// (null kalau semua client gagal/tidak ada format url), jumlah format
+  /// ciphered (signatureCipher tanpa url), apakah streamingData ada, dan
+  /// daftar error per client (untuk tombol debug).
+  final String? successfulClient;
+  final int cipheredCount;
+  final bool hasStreamingData;
+  final List<String> debugErrors;
+
   const YtPlayResult({
     required this.videoId,
     this.title,
@@ -30,6 +39,10 @@ class YtPlayResult {
     this.lyrics,
     this.queue = const <YtTrack>[],
     this.related = const <YtSection>[],
+    this.successfulClient,
+    this.cipheredCount = 0,
+    this.hasStreamingData = false,
+    this.debugErrors = const <String>[],
   });
 
   bool get hasStream => streamUrl != null && streamUrl!.isNotEmpty;
@@ -49,5 +62,9 @@ class YtPlayResult {
         'lyrics': lyrics?.toJson(),
         'queue': queue.map((YtTrack item) => item.toJson()).toList(),
         'relatedCount': related.length,
+        'successfulClient': successfulClient,
+        'cipheredCount': cipheredCount,
+        'hasStreamingData': hasStreamingData,
+        'debugErrors': debugErrors,
       };
 }

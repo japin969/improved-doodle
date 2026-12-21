@@ -41,13 +41,20 @@ class YtMusicClient {
   static const int _maxAttempts = 3;
 
   /// POST ke endpoint YouTube Music dengan retry dan error tiped.
+  ///
+  /// [extraHeaders] dan [queryParams] opsional; bila null perilaku default
+  /// (prettyPrint=false + header Origin/Referer standar) tetap identik.
   Future<Map<String, dynamic>> post(
     String endpoint,
     Map<String, dynamic> body, {
     String? userAgent,
+    Map<String, String>? extraHeaders,
+    Map<String, String>? queryParams,
   }) async {
-    final uri =
-        'https://music.youtube.com/youtubei/v1/$endpoint?prettyPrint=false';
+    final query = <String, String>{'prettyPrint': 'false', ...?queryParams};
+    final queryString =
+        query.entries.map((e) => '${e.key}=${e.value}').join('&');
+    final uri = 'https://music.youtube.com/youtubei/v1/$endpoint?$queryString';
     final options = Options(
       method: 'POST',
       headers: <String, dynamic>{
@@ -55,6 +62,7 @@ class YtMusicClient {
         'User-Agent': userAgent ?? YtMusicConstants.defaultUserAgent,
         'Origin': 'https://music.youtube.com',
         'Referer': 'https://music.youtube.com/',
+        ...?extraHeaders,
       },
       responseType: ResponseType.plain,
       validateStatus: (_) => true,

@@ -249,23 +249,101 @@ class YtMusicApi {
       'videoId': videoId,
       'isAudioOnly': true,
     };
-    final playerBody = <String, dynamic>{
-      'context': YtMusicConstants.androidMusicContext(),
-      'videoId': videoId,
-    };
+    // 'next' selalu dibutuhkan untuk queue/lyrics/related; graceful kalau gagal.
+    final nextData = await client
+        .post('next', nextBody)
+        .catchError((Object error) => <String, dynamic>{});
 
-    final results = await Future.wait<Map<String, dynamic>>([
-      client.post('next', nextBody),
-      client
-          .post(
-            'player',
-            playerBody,
-            userAgent: YtMusicConstants.androidMusicUserAgent,
-          )
-          .catchError((Object error) => <String, dynamic>{}),
-    ]);
-    final nextData = results[0];
-    final playerData = results[1];
+    // Fallback multi-client untuk endpoint 'player' (patch Fase 4+8):
+    // coba berurutan dengan header client masing-masing, berhenti di client
+    // pertama yang mengembalikan format audio dengan URL langsung. Kalau semua
+    // gagal/tak ada url, streamUrl tetap null tapi diagnostik diisi.
+    final attempts = <_PlayerClient>[
+      _PlayerClient(
+        label: 'ANDROID_MUSIC',
+        context: YtMusicConstants.androidMusicContext(),
+        userAgent: YtMusicConstants.androidMusicUserAgent,
+        extraHeaders: YtMusicConstants.androidMusicPlayerHeaders,
+      ),
+      _PlayerClient(
+        label: 'ANDROID_VR',
+        context: YtMusicConstants.androidVrContext(),
+        userAgent: YtMusicConstants.androidVrUserAgent,
+        extraHeaders: YtMusicConstants.androidVrPlayerHeaders,
+      ),
+      _PlayerClient(
+        label: 'IOS',
+        context: YtMusicConstants.iosContext(),
+        userAgent: YtMusicConstants.iosUserAgent,
+        extraHeaders: YtMusicConstants.iosPlayerHeaders,
+      ),
+      _PlayerClient(
+        label: 'WEB_REMIX',
+        context: YtMusicConstants.webRemixContext(),
+        userAgent: YtMusicConstants.defaultUserAgent,
+        extraHeaders: const <String, String>{},
+      ),
+    ];
+
+    final audioFormats = <YtAudioFormat>[];
+    final seenUrls = <String>{};
+    var cipheredTotal = 0;
+    var hasStreamingData = false;
+    String? streamUrl;
+    String? successfulClient;
+    final debugErrors = <String>[];
+    Map<String, dynamic>? playerDataForMeta;
+
+    for (final attempt in attempts) {
+      final Map<String, dynamic> playerData;
+      try {
+        playerData = await client.post(
+          'player',
+          <String, dynamic>{
+            'context': attempt.context,
+            'videoId': videoId,
+          },
+          userAgent: attempt.userAgent,
+          extraHeaders: attempt.extraHeaders,
+        );
+      } catch (e) {
+        debugErrors.add(
+          '${attempt.label}: ${e is YtMusicException ? e.message : e}',
+        );
+        continue;
+      }
+      playerDataForMeta = playerData;
+      if (playerData.containsKey('streamingData')) hasStreamingData = true;
+
+      final streaming = _asMap(playerData['streamingData']);
+      final adaptive = _asList(streaming?['adaptiveFormats']) ?? <dynamic>[];
+      final legacy = _asList(streaming?['formats']) ?? <dynamic>[];
+      final adaptiveParsed = _extractAudioFormats(adaptive);
+      // Pakai adaptiveFormats kalau ada entri audio (url ATAU cipered);
+      // kalau tidak ada sama sekali, fallback ke formats (legacy).
+      final parsed =
+          (adaptiveParsed.formats.isNotEmpty || adaptiveParsed.ciphered > 0)
+              ? adaptiveParsed
+              : _extractAudioFormats(legacy);
+      cipheredTotal += parsed.ciphered;
+      for (final format in parsed.formats) {
+        if (seenUrls.add(format.url)) audioFormats.add(format);
+      }
+      if (parsed.formats.isNotEmpty) {
+        // Client pertama dengan URL langsung -> pilih stream & berhenti.
+        streamUrl = _pickStreamUrl(parsed.formats);
+        successfulClient = attempt.label;
+        break;
+      }
+      // hanya cipered/tanpa url -> lanjut ke client berikutnya.
+    }
+
+    audioFormats.sort((a, b) {
+      final rankCompare = _audioRank(a).compareTo(_audioRank(b));
+      if (rankCompare != 0) return rankCompare;
+      return (b.bitrate ?? 0).compareTo(a.bitrate ?? 0);
+    });
+    final pickedStreamUrl = streamUrl ?? _pickStreamUrl(audioFormats);
 
     final tabs = _asList(_deep(nextData, const [
           'contents',
@@ -328,35 +406,7 @@ class YtMusicApi {
     final related =
         results2[1] == null ? <YtSection>[] : results2[1] as List<YtSection>;
 
-    final streaming = _asMap(playerData['streamingData']);
-    final adaptive = _asList(streaming?['adaptiveFormats']) ?? <dynamic>[];
-    final audioFormats = <YtAudioFormat>[];
-    for (final raw in adaptive) {
-      final format = _asMap(raw);
-      if (format == null) continue;
-      final url = format['url'];
-      if (url is! String) continue;
-      final mimeType = format['mimeType'] as String? ?? '';
-      if (!mimeType.startsWith('audio/')) continue;
-      audioFormats.add(YtAudioFormat(
-        itag: (format['itag'] as num?)?.toInt(),
-        mimeType: mimeType,
-        bitrate: (format['bitrate'] as num?)?.toInt(),
-        audioQuality: format['audioQuality'] as String?,
-        contentLength: format['contentLength'] == null
-            ? null
-            : int.tryParse(format['contentLength'].toString()),
-        url: url,
-      ));
-    }
-    audioFormats.sort((a, b) {
-      final rankCompare = _audioRank(a).compareTo(_audioRank(b));
-      if (rankCompare != 0) return rankCompare;
-      return (b.bitrate ?? 0).compareTo(a.bitrate ?? 0);
-    });
-    final streamUrl = _pickStreamUrl(audioFormats);
-
-    final videoDetails = _asMap(playerData['videoDetails']);
+    final videoDetails = _asMap(playerDataForMeta?['videoDetails']);
     final currentTrack = queue.isNotEmpty ? queue[0] : null;
     final title = (videoDetails?['title'] as String?) ?? currentTrack?.title;
     final artist =
@@ -382,12 +432,49 @@ class YtMusicApi {
       duration: duration,
       banner: banner,
       thumbnails: thumbs,
-      streamUrl: streamUrl,
+      streamUrl: pickedStreamUrl,
       audioFormats: audioFormats,
       lyrics: lyrics,
       queue: queue,
       related: related,
+      successfulClient: successfulClient,
+      cipheredCount: cipheredTotal,
+      hasStreamingData: hasStreamingData,
+      debugErrors: debugErrors,
     );
+  }
+
+  /// Ekstrak format audio (mimeType diawali `audio/`) dari daftar raw format.
+  /// Format dengan `url` langsung -> [formats]; format ciphered
+  /// (signatureCipher/cipher tanpa `url`) -> dihitung di [ciphered] (tidak
+  /// dipakai sebagai stream, agar tidak crash).
+  static ({List<YtAudioFormat> formats, int ciphered}) _extractAudioFormats(
+    List<dynamic> rawFormats,
+  ) {
+    final formats = <YtAudioFormat>[];
+    var ciphered = 0;
+    for (final raw in rawFormats) {
+      final format = _asMap(raw);
+      if (format == null) continue;
+      final mimeType = format['mimeType'] as String? ?? '';
+      if (!mimeType.startsWith('audio/')) continue;
+      final url = format['url'];
+      if (url is String && url.isNotEmpty) {
+        formats.add(YtAudioFormat(
+          itag: (format['itag'] as num?)?.toInt(),
+          mimeType: mimeType,
+          bitrate: (format['bitrate'] as num?)?.toInt(),
+          audioQuality: format['audioQuality'] as String?,
+          contentLength: format['contentLength'] == null
+              ? null
+              : int.tryParse(format['contentLength'].toString()),
+          url: url,
+        ));
+      } else {
+        ciphered++;
+      }
+    }
+    return (formats: formats, ciphered: ciphered);
   }
 
   /// Normalisasi browseId playlist/album: PL/RD/OL tanpa VL → prefix VL.
@@ -894,6 +981,21 @@ class YtMusicApi {
     }
     return current;
   }
+}
+
+/// Klien player untuk fallback multi-client (patch Fase 4+8).
+class _PlayerClient {
+  const _PlayerClient({
+    required this.label,
+    required this.context,
+    required this.userAgent,
+    required this.extraHeaders,
+  });
+
+  final String label;
+  final Map<String, dynamic> context;
+  final String userAgent;
+  final Map<String, String> extraHeaders;
 }
 
 class _ParsedSearchContents {
