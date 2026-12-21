@@ -4,7 +4,7 @@ import 'package:jaylircy/data/models/audio_item.dart';
 void main() {
   group('AudioItem.toMap', () {
     test('includes all keys with correct values', () {
-      final item = const AudioItem(
+      const item = AudioItem(
         url: 'https://cdn.example.com/stream.mp3',
         videoId: 'abc123',
         title: 'Hati-Hati',
@@ -34,7 +34,7 @@ void main() {
     });
 
     test('includes optional keys with null when not provided', () {
-      final item = const AudioItem(
+      const item = AudioItem(
         url: 'https://cdn.example.com/stream.mp3',
         videoId: 'abc123',
         title: 'T',

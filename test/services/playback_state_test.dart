@@ -69,7 +69,7 @@ void main() {
     });
 
     test('all accessors run without throw', () {
-      final state = const PlaybackState(
+      const state = PlaybackState(
         isPlaying: true,
         isBuffering: true,
         positionMs: 1000,
