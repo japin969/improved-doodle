@@ -75,8 +75,9 @@ flutter {
 
 dependencies {
     // Fase 8: Media3 (ExoPlayer + MediaSessionService) untuk AudioService/bridge.
-    // Pin versi; fallback ke 1.4.1 bila 1.5.1 gagal resolve (jarang).
-    implementation "androidx.media3:media3-exoplayer:1.5.1"
-    implementation "androidx.media3:media3-session:1.5.1"
-    implementation "androidx.media3:media3-common:1.5.1"
+    // 1.5.1 butuh compileSdk 35; proyek ini compileSdk 34 -> pakai 1.4.1
+    // (fallback sesuai prompt). Pin versi, jangan +.
+    implementation "androidx.media3:media3-exoplayer:1.4.1"
+    implementation "androidx.media3:media3-session:1.4.1"
+    implementation "androidx.media3:media3-common:1.4.1"
 }
