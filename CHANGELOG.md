@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.0+6] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 0 DONE, link APK/release v1.0.0+5 (build 1.0.0+6 docs-only, kode sama).
+
 ## [1.0.0+5] — 2026-12-21
 ### Fixed
 - Reference `proguard-rules.pro` in the release build type and add
