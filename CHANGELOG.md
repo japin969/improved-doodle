@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0+14] — 2026-12-21
+### Docs
+- Update STATUS.md: Fase 4 DONE, Next Phase Fase 5, link APK/release v1.0.0+13
+  (build 1.0.0+14 docs-only, kode/APK sama).
+
+## [1.0.0+13] — 2026-12-21
+### Added
+- YTMusic play API: `YtAudioFormat`, `YtLyrics`/`YtLyricsLine`, `YtPlayResult`
+  models; `YtMusicApi.playTrack` with parallel `next`+`player` (Android Music
+  context/UA), queue/related/lyrics parsing via private helpers, m4a/webm
+  stream selection, and graceful degradation when player/lyrics/related fail;
+  play fixtures, 9 offline tests, and 3 tagged live tests (auto-skip).
+
 ## [1.0.0+12] — 2026-12-21
 ### Docs
 - Update STATUS.md: Fase 3 DONE, Next Phase Fase 4, link APK/release v1.0.0+11
