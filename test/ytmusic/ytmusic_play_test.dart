@@ -4,7 +4,6 @@ import 'package:jaylircy/data/models/yt_section.dart';
 import 'package:jaylircy/data/ytmusic/ytmusic_api.dart';
 import 'package:jaylircy/data/ytmusic/ytmusic_constants.dart';
 import 'package:jaylircy/data/ytmusic/youtube_explode_scraper.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 import '../fixtures/ytmusic_play_fixtures.dart';
 import '../helpers/fake_ytmusic_client.dart';
@@ -12,25 +11,6 @@ import '../helpers/fake_ytmusic_client.dart';
 String _clientName(Map<String, dynamic> body) =>
     ((body['context'] as Map<String, dynamic>)['client']
         as Map<String, dynamic>)['clientName'] as String;
-
-StreamManifest _manifest(List<AudioOnlyStreamInfo> streams) =>
-    StreamManifest(streams);
-
-AudioOnlyStreamInfo _aStream({
-  required int itag,
-  required String url,
-  required bool isMp4,
-  required int bitrate,
-}) =>
-    AudioOnlyStreamInfo(
-      tag: itag,
-      url: Uri.parse(url),
-      container: isMp4 ? StreamContainer.mp4 : StreamContainer.webM,
-      bitrate: Bitrate(bitrate),
-      size: FileSize(100000),
-      audioCodec: isMp4 ? 'mp4a.40.2' : 'opus',
-      qualityLabel: '${bitrate ~/ 1000}k',
-    );
 
 void main() {
   group('YtMusicApi.playTrack', () {
@@ -40,13 +20,13 @@ void main() {
         <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
       );
       final scraper = YoutubeExplodeScraper.withFetch(
-        (String id) async => _manifest(<AudioOnlyStreamInfo>[
-          _aStream(
-              itag: 141,
-              url: 'https://example.com/yt-url',
-              isMp4: true,
-              bitrate: 256000),
-        ]),
+        (String id) async => <YtAudioFormat>[
+          YtAudioFormat(
+            url: 'https://example.com/yt-url',
+            mimeType: 'audio/mp4',
+            bitrate: 256000,
+          ),
+        ],
       );
 
       final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);

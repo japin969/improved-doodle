@@ -28,37 +28,35 @@ class YoutubeExplodeResult {
 /// halaman watch YouTube.
 class YoutubeExplodeScraper {
   final YoutubeExplode? _yt; // instance yang dibuat default constructor
-  late final Future<StreamManifest> Function(String videoId)
-      _fetchManifest; // diinisialisasi di konstruktor
+  late final Future<List<YtAudioFormat>> Function(String videoId)
+      _fetchFormats; // diinisialisasi di konstruktor
 
   YoutubeExplodeScraper({YoutubeExplode? yt})
       : _yt = yt ?? YoutubeExplode() {
-    _fetchManifest = _yt!.videos.streams.getManifest;
+    _fetchFormats = (id) async =>
+        (await _yt!.videos.streams.getManifest(id)).audioOnly.map((s) {
+              return YtAudioFormat(
+                itag: s.tag,
+                mimeType: 'audio/${s.container.name}',
+                bitrate: s.bitrate.bitsPerSecond,
+                audioQuality: s.qualityLabel,
+                contentLength: s.size.totalBytes,
+                url: s.url.toString(),
+              );
+            }).toList();
   }
 
-  /// Untuk testing: injeksi fungsi fetch (tidak butuh instance YoutubeExplode).
-  YoutubeExplodeScraper.withFetch(this._fetchManifest) : _yt = null;
+  /// Untuk testing: injeksi fungsi fetch (mengembalikan List<YtAudioFormat>,
+  /// tidak butuh instance YoutubeExplode atau AudioOnlyStreamInfo).
+  YoutubeExplodeScraper.withFetch(this._fetchFormats) : _yt = null;
 
   void dispose() => _yt?.close();
 
   /// Return audio formats + metadata. Return null kalau semua gagal.
   Future<YoutubeExplodeResult?> fetchStreamData(String videoId) async {
     try {
-      final manifest = await _fetchManifest(videoId);
-      final audioStreams = manifest.audioOnly.toList();
-      if (audioStreams.isEmpty) return null;
-
-      final formats = <YtAudioFormat>[];
-      for (final s in audioStreams) {
-        formats.add(YtAudioFormat(
-          itag: s.tag,
-          mimeType: 'audio/${s.container.name}',
-          bitrate: s.bitrate.bitsPerSecond,
-          audioQuality: s.qualityLabel,
-          contentLength: s.size.totalBytes,
-          url: s.url.toString(),
-        ));
-      }
+      final formats = await _fetchFormats(videoId);
+      if (formats.isEmpty) return null;
 
       // Sort: m4a dulu, lalu bitrate desc
       formats.sort((a, b) {
@@ -90,7 +88,7 @@ class YoutubeExplodeScraper {
 
       return YoutubeExplodeResult(
         audioFormats: formats,
-        streamUrl: formats.isNotEmpty ? formats.first.url : null,
+        streamUrl: formats.first.url,
         title: title,
         artist: artist,
         thumbnails: thumbs,

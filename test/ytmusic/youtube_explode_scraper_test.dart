@@ -1,38 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jaylircy/data/models/yt_audio_format.dart';
 import 'package:jaylircy/data/ytmusic/youtube_explode_scraper.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
-AudioOnlyStreamInfo _aStream({
-  required int itag,
+YtAudioFormat _aStream({
   required String url,
   required bool isMp4,
   required int bitrate,
 }) =>
-    AudioOnlyStreamInfo(
-      tag: itag,
-      url: Uri.parse(url),
-      container: isMp4 ? StreamContainer.mp4 : StreamContainer.webM,
-      bitrate: Bitrate(bitrate),
-      size: FileSize(100000),
-      audioCodec: isMp4 ? 'mp4a.40.2' : 'opus',
-      qualityLabel: '${bitrate ~/ 1000}k',
+    YtAudioFormat(
+      url: url,
+      mimeType: isMp4 ? 'audio/mp4' : 'audio/webm',
+      bitrate: bitrate,
+      audioQuality: '${bitrate ~/ 1000}k',
     );
-
-StreamManifest _manifest(List<AudioOnlyStreamInfo> streams) =>
-    StreamManifest(streams);
 
 void main() {
   group('YoutubeExplodeScraper.fetchStreamData', () {
     test('manifest 3 audio streams -> 3 formats, urutan m4a bitrate desc, streamUrl = m4a tertinggi',
         () async {
-      final manifest = _manifest(<AudioOnlyStreamInfo>[
-        _aStream(itag: 140, url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
-        _aStream(itag: 251, url: 'https://example.com/webm-160k', isMp4: false, bitrate: 160000),
-        _aStream(itag: 141, url: 'https://example.com/m4a-256k', isMp4: true, bitrate: 256000),
-      ]);
-      final scraper = YoutubeExplodeScraper.withFetch(
-        (String id) async => manifest,
-      );
+      final scraper = YoutubeExplodeScraper.withFetch((String id) async =>
+          <YtAudioFormat>[
+            _aStream(url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
+            _aStream(url: 'https://example.com/webm-160k', isMp4: false, bitrate: 160000),
+            _aStream(url: 'https://example.com/m4a-256k', isMp4: true, bitrate: 256000),
+          ]);
 
       final result = await scraper.fetchStreamData('x');
 
@@ -49,10 +40,9 @@ void main() {
       expect(result.audioFormats[2].mimeType, 'audio/webm');
     });
 
-    test('manifest kosong -> return null', () async {
-      final manifest = _manifest(<AudioOnlyStreamInfo>[]);
+    test('format kosong -> return null', () async {
       final scraper = YoutubeExplodeScraper.withFetch(
-        (String id) async => manifest,
+        (String id) async => <YtAudioFormat>[],
       );
 
       final result = await scraper.fetchStreamData('x');
@@ -60,7 +50,7 @@ void main() {
       expect(result, isNull);
     });
 
-    test('fetch manifest throw -> return null', () async {
+    test('fetch formats throw -> return null', () async {
       final scraper = YoutubeExplodeScraper.withFetch(
         (String id) async => throw Exception('network failure'),
       );
@@ -70,21 +60,19 @@ void main() {
       expect(result, isNull);
     });
 
-    test('metadata fetch gagal (video.get throw) -> formats tetap return, title/artist null',
+    test('metadata fetch gagal -> formats tetap return, title/artist null',
         () async {
-      final manifest = _manifest(<AudioOnlyStreamInfo>[
-        _aStream(itag: 140, url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
-      ]);
-      // withFetch -> _yt null, jadi video.get dilewati; formats tetap kembali.
-      final scraper = YoutubeExplodeScraper.withFetch(
-        (String id) async => manifest,
-      );
+      final scraper = YoutubeExplodeScraper.withFetch((String id) async =>
+          <YtAudioFormat>[
+            _aStream(url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
+          ]);
 
       final result = await scraper.fetchStreamData('x');
 
       expect(result, isNotNull);
       expect(result!.audioFormats, hasLength(1));
       expect(result.streamUrl, 'https://example.com/m4a-128k');
+      // withFetch -> _yt null, jadi video.get dilewati; title/artist null.
       expect(result.title, isNull);
       expect(result.artist, isNull);
       expect(result.thumbnails, isEmpty);
