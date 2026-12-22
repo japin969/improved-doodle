@@ -164,7 +164,7 @@ class HomeTrackCard extends StatelessWidget {
   final YtTrack track;
   final VoidCallback onTap;
 
-  String? _thumbUrl() {
+  String _thumbUrl() {
     if (track.thumbnails.isNotEmpty) {
       final best = track.thumbnails.reduce(
         (a, b) => (a.width ?? 0) * (a.height ?? 0) >=
@@ -174,7 +174,7 @@ class HomeTrackCard extends StatelessWidget {
       );
       return best.url;
     }
-    return track.banner;
+    return track.banner ?? '';
   }
 
   @override
@@ -380,7 +380,7 @@ class HomeShelf extends ConsumerWidget {
               final track = section.items[i];
               return HomeTrackCard(
                 track: track,
-                onTap: () => _onTap(track, ref),
+                onTap: () => _onTap(track, ref, context),
               );
             },
           ),
@@ -389,7 +389,7 @@ class HomeShelf extends ConsumerWidget {
     );
   }
 
-  void _onTap(YtTrack track, WidgetRef ref) {
+  void _onTap(YtTrack track, WidgetRef ref, BuildContext context) {
     if (track.hasVideoId) {
       ref.read(playbackControllerProvider.notifier).playTrack(
         videoId: track.videoId!,

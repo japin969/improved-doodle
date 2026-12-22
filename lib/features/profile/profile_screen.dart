@@ -199,7 +199,7 @@ class _AppCard extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                     fontSize: 15)),
           ),
-          _row(AppConstants.APP_NAME, 'Versi', AppConstants.APP_VERSION),
+          _row(CupertinoIcons.info_circle, 'Versi', AppConstants.APP_VERSION),
           _row(CupertinoIcons.speedometer, 'Mode performa', mode),
           _row(CupertinoIcons.info_circle, 'Catatan',
               'Tanpa login — data tersimpan di perangkat.'),
