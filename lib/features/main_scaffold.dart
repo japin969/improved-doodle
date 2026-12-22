@@ -2,10 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../home/home_screen.dart';
-import '../library/library_screen.dart';
-import '../profile/profile_screen.dart';
-import '../search/search_screen.dart';
+import './home/home_screen.dart';
+import './library/library_screen.dart';
+import './profile/profile_screen.dart';
+import './search/search_screen.dart';
 
 /// Scaffold utama dengan bottom nav 4 tab glass iOS-style dan IndexedStack
 /// (state tiap tab terjaga saat berpindah).
@@ -19,7 +19,7 @@ class MainScaffold extends StatefulWidget {
 class _MainScaffoldState extends State<MainScaffold> {
   int _index = 0;
 
-  static const List<Widget> _screens = <Widget>[
+  static final List<Widget> _screens = <Widget>[
     HomeScreen(),
     SearchScreen(),
     LibraryScreen(),

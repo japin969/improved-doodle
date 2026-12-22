@@ -64,8 +64,7 @@ class HomeNotifier extends AsyncNotifier<List<YtSection>> {
 }
 
 final homeProvider =
-    AsyncNotifierProvider<HomeNotifier, List<YtSection>>(
-        (ref) => HomeNotifier());
+    AsyncNotifierProvider<HomeNotifier, List<YtSection>>(HomeNotifier);
 
 /// Skeletontas tunggal (bar gelap berdenyut halus, tanpa paket tambahan).
 class SkeletonBar extends StatefulWidget {
@@ -242,7 +241,7 @@ class HomeTrackCard extends StatelessWidget {
 /// Layar Home: daftar shelf horizontal dari YTMusic getHome,
 /// pull-to-refresh, infinite scroll per shelf, skeleton saat loading.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  HomeScreen({super.key});
 
   Future<void> _onRefresh(WidgetRef ref) async {
     await ref.read(homeProvider.notifier).refresh();

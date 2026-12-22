@@ -120,8 +120,8 @@ abstract class AppTheme {
       );
 
   /// Warna teks primer di latar gelap.
-  static const Color get onBackground => textOnDark;
+  static Color get onBackground => textOnDark;
 
   /// Warna teks sekunder di latar gelap.
-  static const Color get onBackgroundSecondary => textSecondary;
+  static Color get onBackgroundSecondary => textSecondary;
 }

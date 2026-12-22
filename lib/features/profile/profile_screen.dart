@@ -82,7 +82,7 @@ class _DeviceInfoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return asyncInfo.when(
+    return info.when(
       data: (device) => _build(device),
       loading: () => _buildSkeleton(),
       error: (_, __) => _buildSkeleton(),
@@ -121,7 +121,7 @@ class _DeviceInfoCard extends ConsumerWidget {
           _row(CupertinoIcons.phone, 'Model', '${d.model} (${d.manufacturer})'),
           _row(CupertinoIcons.desktopcomputer, 'Versi Android',
               '${d.androidVersion} (SDK ${d.sdkInt})'),
-          _row(CupertinoIcons.memory, 'RAM', '${d.ramMb} MB'),
+          _row(CupertinoIcons.info_circle, 'RAM', '${d.ramMb} MB'),
           _row(CupertinoIcons.opticaldisc, 'Penyimpanan',
               '${_formatBytes(d.storageFreeMb)} bebas / ${_formatBytes(d.storageTotalMb)} total'),
         ],

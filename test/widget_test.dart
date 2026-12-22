@@ -18,7 +18,7 @@ void main() {
     // 4 bottom nav items.
     expect(find.byIcon(CupertinoIcons.house_fill), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.search), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.books_vertical_fill), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.book_solid), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.person_crop_circle_fill), findsOneWidget);
 
     // Buka tab Profile.
