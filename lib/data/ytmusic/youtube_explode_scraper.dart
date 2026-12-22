@@ -72,13 +72,8 @@ class YoutubeExplodeScraper {
         if (video != null) {
           title = video.title;
           artist = video.author;
-          final bestUrl =
-              video.thumbnails.maxResUrl ??
-              video.thumbnails.highResUrl ??
-              video.thumbnails.standardResUrl ??
-              video.thumbnails.mediumResUrl ??
-              video.thumbnails.lowResUrl;
-          if (bestUrl != null && bestUrl.isNotEmpty) {
+          final bestUrl = video.thumbnails.maxResUrl;
+          if (bestUrl.isNotEmpty) {
             thumbs = [YtThumbnail(url: bestUrl)];
           }
         }

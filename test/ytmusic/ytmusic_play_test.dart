@@ -21,7 +21,7 @@ void main() {
       );
       final scraper = YoutubeExplodeScraper.withFetch(
         (String id) async => <YtAudioFormat>[
-          YtAudioFormat(
+          const YtAudioFormat(
             url: 'https://example.com/yt-url',
             mimeType: 'audio/mp4',
             bitrate: 256000,
