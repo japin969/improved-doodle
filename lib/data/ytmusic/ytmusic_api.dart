@@ -15,6 +15,7 @@ import '../models/yt_suggest_result.dart';
 import 'ytmusic_constants.dart';
 import 'ytmusic_client.dart';
 import 'ytmusic_parser.dart';
+import 'youtube_explode_scraper.dart';
 
 /// Browse API untuk home/explore/charts/moods + continuation.
 class YtMusicApi {
@@ -243,7 +244,12 @@ class YtMusicApi {
   /// Play satu track: fetch `next` + `player` paralel, lalu lyrics + related
   /// paralel. Kalau player gagal, return metadata/queue/related tanpa stream
   /// (streamUrl null) — tidak throw.
-  Future<YtPlayResult> playTrack(String videoId) async {
+  ///
+  /// Strategi scrape (patch): [YoutubeExplodeScraper] adalah PRIMARY (HTML
+  /// watch page scraping, tidak bergantung Innertube client version). Kalau
+  /// gagal, fallback ke Innertube clients dengan versi baru, satu per satu,
+  /// berhenti di pertama yang dapat URL audio langsung.
+  Future<YtPlayResult> playTrack(String videoId, {YoutubeExplodeScraper? scraper}) async {
     final nextBody = <String, dynamic>{
       'context': YtMusicConstants.webRemixContext(),
       'videoId': videoId,
@@ -254,88 +260,122 @@ class YtMusicApi {
         .post('next', nextBody)
         .catchError((Object error) => <String, dynamic>{});
 
-    // Fallback multi-client untuk endpoint 'player' (patch Fase 4+8):
-    // coba berurutan dengan header client masing-masing, berhenti di client
-    // pertama yang mengembalikan format audio dengan URL langsung. Kalau semua
-    // gagal/tak ada url, streamUrl tetap null tapi diagnostik diisi.
-    final attempts = <_PlayerClient>[
-      _PlayerClient(
-        label: 'ANDROID_MUSIC',
-        context: YtMusicConstants.androidMusicContext(),
-        userAgent: YtMusicConstants.androidMusicUserAgent,
-        extraHeaders: YtMusicConstants.androidMusicPlayerHeaders,
-      ),
-      _PlayerClient(
-        label: 'ANDROID_VR',
-        context: YtMusicConstants.androidVrContext(),
-        userAgent: YtMusicConstants.androidVrUserAgent,
-        extraHeaders: YtMusicConstants.androidVrPlayerHeaders,
-      ),
-      _PlayerClient(
-        label: 'IOS',
-        context: YtMusicConstants.iosContext(),
-        userAgent: YtMusicConstants.iosUserAgent,
-        extraHeaders: YtMusicConstants.iosPlayerHeaders,
-      ),
-      _PlayerClient(
-        label: 'WEB_REMIX',
-        context: YtMusicConstants.webRemixContext(),
-        userAgent: YtMusicConstants.defaultUserAgent,
-        extraHeaders: const <String, String>{},
-      ),
-    ];
+    // visitorData dari responseContext.next (dikirim ke semua request /player).
+    final visitorData = _deep(nextData, const [
+          'responseContext',
+          'visitorData',
+        ]) as String?;
 
-    final audioFormats = <YtAudioFormat>[];
+    // ===== PRIMARY: youtube_explode_dart (tanpa Innertube client version) =====
+    final ytScraper = scraper ?? YoutubeExplodeScraper();
+    YoutubeExplodeResult? ytResult;
+    try {
+      ytResult = await ytScraper.fetchStreamData(videoId).timeout(
+        const Duration(seconds: 20),
+      );
+    } catch (_) {
+      ytResult = null;
+    } finally {
+      ytScraper.dispose();
+    }
+
+    List<YtAudioFormat> audioFormats = <YtAudioFormat>[];
     final seenUrls = <String>{};
-    var cipheredTotal = 0;
-    var hasStreamingData = false;
     String? streamUrl;
-    String? successfulClient;
+    String? successfulSource;
+    int cipheredTotal = 0;
+    bool hasStreamingData = false;
     final debugErrors = <String>[];
     Map<String, dynamic>? playerDataForMeta;
 
-    for (final attempt in attempts) {
-      final Map<String, dynamic> playerData;
-      try {
-        playerData = await client.post(
-          'player',
-          <String, dynamic>{
-            'context': attempt.context,
-            'videoId': videoId,
+    if (ytResult != null && ytResult.streamUrl != null) {
+      // Primary sukses — jangan panggil Innertube sama sekali.
+      for (final f in ytResult.audioFormats) {
+        if (seenUrls.add(f.url)) audioFormats.add(f);
+      }
+      streamUrl = ytResult.streamUrl;
+      successfulSource = 'youtube_explode';
+    } else {
+      // Fallback Innertube clients (versi baru), satu per satu.
+      final attempts = <_PlayerClient>[
+        _PlayerClient(
+          label: 'innertube_android',
+          context: YtMusicConstants.androidContext(visitorData: visitorData),
+          userAgent: YtMusicConstants.androidUserAgent,
+          extraHeaders: <String, String>{
+            ...YtMusicConstants.androidPlayerHeaders,
+            if (visitorData != null) 'X-Goog-Visitor-Id': visitorData,
           },
-          userAgent: attempt.userAgent,
-          extraHeaders: attempt.extraHeaders,
-        );
-      } catch (e) {
-        debugErrors.add(
-          '${attempt.label}: ${e is YtMusicException ? e.message : e}',
-        );
-        continue;
-      }
-      playerDataForMeta = playerData;
-      if (playerData.containsKey('streamingData')) hasStreamingData = true;
+        ),
+        _PlayerClient(
+          label: 'innertube_vr',
+          context: YtMusicConstants.androidVrContext(visitorData: visitorData),
+          userAgent: YtMusicConstants.androidVrUserAgent,
+          extraHeaders: <String, String>{
+            ...YtMusicConstants.androidVrPlayerHeaders,
+            if (visitorData != null) 'X-Goog-Visitor-Id': visitorData,
+          },
+        ),
+        _PlayerClient(
+          label: 'innertube_ios',
+          context: YtMusicConstants.iosContext(visitorData: visitorData),
+          userAgent: YtMusicConstants.iosUserAgent,
+          extraHeaders: <String, String>{
+            ...YtMusicConstants.iosPlayerHeaders,
+            if (visitorData != null) 'X-Goog-Visitor-Id': visitorData,
+          },
+        ),
+        _PlayerClient(
+          label: 'innertube_web',
+          context: YtMusicConstants.webRemixContext(),
+          userAgent: YtMusicConstants.defaultUserAgent,
+          extraHeaders: const <String, String>{},
+        ),
+      ];
 
-      final streaming = _asMap(playerData['streamingData']);
-      final adaptive = _asList(streaming?['adaptiveFormats']) ?? <dynamic>[];
-      final legacy = _asList(streaming?['formats']) ?? <dynamic>[];
-      final adaptiveParsed = _extractAudioFormats(adaptive);
-      // Pakai adaptiveFormats kalau ada entri audio (url ATAU cipered);
-      // kalau tidak ada sama sekali, fallback ke formats (legacy).
-      final parsed =
-          (adaptiveParsed.formats.isNotEmpty || adaptiveParsed.ciphered > 0)
-              ? adaptiveParsed
-              : _extractAudioFormats(legacy);
-      cipheredTotal += parsed.ciphered;
-      for (final format in parsed.formats) {
-        if (seenUrls.add(format.url)) audioFormats.add(format);
+      for (final attempt in attempts) {
+        final Map<String, dynamic> playerData;
+        try {
+          playerData = await client.post(
+            'player',
+            <String, dynamic>{
+              'context': attempt.context,
+              'videoId': videoId,
+            },
+            userAgent: attempt.userAgent,
+            extraHeaders: attempt.extraHeaders,
+          );
+        } catch (e) {
+          debugErrors.add(
+            '${attempt.label}: ${e is YtMusicException ? e.message : e}',
+          );
+          continue;
+        }
+        playerDataForMeta = playerData;
+        if (playerData.containsKey('streamingData')) hasStreamingData = true;
+
+        final streaming = _asMap(playerData['streamingData']);
+        final adaptive = _asList(streaming?['adaptiveFormats']) ?? <dynamic>[];
+        final legacy = _asList(streaming?['formats']) ?? <dynamic>[];
+        final adaptiveParsed = _extractAudioFormats(adaptive);
+        // Pakai adaptiveFormats kalau ada entri audio (url ATAU cipered);
+        // kalau tidak ada sama sekali, fallback ke formats (legacy).
+        final parsed =
+            (adaptiveParsed.formats.isNotEmpty || adaptiveParsed.ciphered > 0)
+                ? adaptiveParsed
+                : _extractAudioFormats(legacy);
+        cipheredTotal += parsed.ciphered;
+        for (final format in parsed.formats) {
+          if (seenUrls.add(format.url)) audioFormats.add(format);
+        }
+        if (parsed.formats.isNotEmpty) {
+          // Client pertama dengan URL langsung -> pilih stream & berhenti.
+          streamUrl = _pickStreamUrl(parsed.formats);
+          successfulSource = attempt.label;
+          break;
+        }
+        // hanya cipered/tanpa url -> lanjut ke client berikutnya.
       }
-      if (parsed.formats.isNotEmpty) {
-        // Client pertama dengan URL langsung -> pilih stream & berhenti.
-        streamUrl = _pickStreamUrl(parsed.formats);
-        successfulClient = attempt.label;
-        break;
-      }
-      // hanya cipered/tanpa url -> lanjut ke client berikutnya.
     }
 
     audioFormats.sort((a, b) {
@@ -408,9 +448,12 @@ class YtMusicApi {
 
     final videoDetails = _asMap(playerDataForMeta?['videoDetails']);
     final currentTrack = queue.isNotEmpty ? queue[0] : null;
-    final title = (videoDetails?['title'] as String?) ?? currentTrack?.title;
-    final artist =
-        (videoDetails?['author'] as String?) ?? currentTrack?.subtitle;
+    final title = ytResult?.title ??
+        (videoDetails?['title'] as String?) ??
+        currentTrack?.title;
+    final artist = ytResult?.artist ??
+        (videoDetails?['author'] as String?) ??
+        currentTrack?.subtitle;
     var duration = currentTrack?.extra;
     if ((duration == null || duration.isEmpty) && videoDetails != null) {
       final lengthSeconds = int.tryParse('${videoDetails['lengthSeconds']}');
@@ -420,9 +463,10 @@ class YtMusicApi {
       }
     }
     final vdThumbs = YtMusicParser.getThumbnails(videoDetails?['thumbnail']);
-    final thumbs = vdThumbs.isNotEmpty
-        ? vdThumbs
-        : (currentTrack?.thumbnails ?? const <YtThumbnail>[]);
+    final ytThumbs = ytResult?.thumbnails ?? const <YtThumbnail>[];
+    final thumbs = ytThumbs.isNotEmpty
+        ? ytThumbs
+        : (vdThumbs.isNotEmpty ? vdThumbs : currentTrack?.thumbnails ?? const <YtThumbnail>[]);
     final banner = YtMusicParser.pickBestBanner(thumbs);
 
     return YtPlayResult(
@@ -437,7 +481,7 @@ class YtMusicApi {
       lyrics: lyrics,
       queue: queue,
       related: related,
-      successfulClient: successfulClient,
+      successfulSource: successfulSource,
       cipheredCount: cipheredTotal,
       hasStreamingData: hasStreamingData,
       debugErrors: debugErrors,

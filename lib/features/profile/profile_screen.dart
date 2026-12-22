@@ -87,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// dan error per client (kalau semua gagal).
   String _diagnostics(YtPlayResult result) {
     final buffer = StringBuffer()
-      ..writeln('client=${result.successfulClient ?? '-'} '
+      ..writeln('source=${result.successfulSource ?? '-'} '
           'formats=${result.audioFormats.length} '
           'ciphered=${result.cipheredCount} '
           'streamingData=${result.hasStreamingData}');
