@@ -36,7 +36,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   static const List<IconData> _icons = <IconData>[
     CupertinoIcons.house_fill,
     CupertinoIcons.search,
-    CupertinoIcons.book_solid,
+    CupertinoIcons.book,
     CupertinoIcons.person_crop_circle_fill,
   ];
 

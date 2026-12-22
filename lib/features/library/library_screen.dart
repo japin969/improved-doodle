@@ -84,6 +84,6 @@ class _LibItem {
 
 final List<_LibItem> _items = <_LibItem>[
   _LibItem(CupertinoIcons.download_circle, 'Downloads', 'Tersedia di update berikutnya'),
-  _LibItem(CupertinoIcons.book_solid, 'Playlists', 'Tersedia di update berikutnya'),
+  _LibItem(CupertinoIcons.book, 'Playlists', 'Tersedia di update berikutnya'),
   _LibItem(CupertinoIcons.clock, 'Recently Played', 'Tersedia di update berikutnya'),
 ];
