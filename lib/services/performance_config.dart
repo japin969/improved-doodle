@@ -28,3 +28,8 @@ final performanceConfigProvider =
     return const PerformanceConfig(isLowEnd: false);
   }
 });
+
+/// Info perangkat lengkap (digunakan layar Profile).
+final deviceInfoProvider = FutureProvider<DeviceInfo>((ref) async {
+  return DeviceInfoService.getDeviceInfo();
+});

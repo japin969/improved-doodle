@@ -1,153 +1,266 @@
-import 'dart:async';
-
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/models/audio_item.dart';
-import '../../data/models/playback_state.dart';
-import '../../data/models/yt_play_result.dart';
-import '../../data/ytmusic/ytmusic_api.dart';
-import '../../data/ytmusic/ytmusic_constants.dart';
-import '../../services/audio_channel.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/models/device_info.dart';
+import '../../services/performance_config.dart';
 
-/// Profile screen (Fase 8).
+/// Profile screen (Fase 8 → Fase 9).
 ///
-/// TEMPORARY DEBUG BUTTON: dipakai hanya untuk verifikasi audio di HP fisik
-/// (tombol "DEBUG: Play Test Track"). Tombol ini akan DIHAPUS/diganti di
-/// Fase 9 dengan UI Home/Search/Player lengkap. Jangan dipakai di production.
-class ProfileScreen extends StatefulWidget {
+/// Digunakan untuk informasi perangkat & aplikasi. Tombol debug audio
+/// sementara dari Fase 8 telah dihapus di Fase 9.
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncInfo = ref.watch(deviceInfoProvider);
+    final asyncConfig = ref.watch(performanceConfigProvider);
+
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Profile',
+                      style: TextStyle(
+                          color: AppTheme.textOnDark,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 24)),
+                  const SizedBox(height: 2),
+                  Text('Akun & informasi perangkat',
+                      style: const TextStyle(
+                          color: AppTheme.textSecondary, fontSize: 13)),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index == 0) {
+                    return _DeviceInfoCard(info: asyncInfo);
+                  }
+                  if (index == 1) {
+                    return _AppCard(config: asyncConfig);
+                  }
+                  return _NoLoginCard();
+                },
+                childCount: 3,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
-  static const String _testVideoId =
-      'fJ9rUzIMcZQ'; // Rick Astley - Never Gonna Give You Up
-  static const String _testVideoId2 =
-      'dQw4w9WgXcQ'; // alternatif (juga Rick Astley)
+/// Kartu info perangkat (RAM, storage, model, Android version).
+class _DeviceInfoCard extends ConsumerWidget {
+  const _DeviceInfoCard({required this.info});
 
-  late final StreamSubscription<PlaybackState> _stateSub;
-  PlaybackState _liveState = const PlaybackState();
-  String _status = 'Belum diuji';
-  String _debugInfo = '—';
+  final AsyncValue<DeviceInfo> info;
 
-  @override
-  void initState() {
-    super.initState();
-    // Subscribe sekali ke stream state native; dispose di dispose().
-    _stateSub = AudioChannel.stateStream.listen((PlaybackState s) {
-      if (!mounted) return;
-      setState(() => _liveState = s);
-    }, onError: (Object e) {
-      if (!mounted) return;
-      setState(() => _status = 'Stream error: $e');
-    });
-  }
-
-  @override
-  void dispose() {
-    _stateSub.cancel();
-    super.dispose();
-  }
-
-  Future<void> _playTestTrack(String videoId) async {
-    setState(() => _status = 'Fetching playTrack ($videoId)...');
-    try {
-      final api = YtMusicApi();
-      final result = await api.playTrack(videoId);
-      _debugInfo = _diagnostics(result);
-      if (!result.hasStream || result.streamUrl == null) {
-        setState(() => _status = 'ERROR: no streamUrl (lihat debug di bawah)');
-        return;
-      }
-      setState(() => _status = 'Initializing audio channel...');
-      await AudioChannel.setQueue(
-        <AudioItem>[
-          AudioItem(
-            url: result.streamUrl!,
-            videoId: result.videoId,
-            title: result.title ?? 'Unknown',
-            artist: result.artist ?? 'Unknown',
-            thumbnail: result.banner,
-          ),
-        ],
-        userAgent: YtMusicConstants.defaultUserAgent,
-      );
-      await AudioChannel.play();
-      setState(
-          () => _status = 'Playing — listen! (${result.title ?? videoId})');
-    } catch (e) {
-      setState(() => _status = 'ERROR: $e');
+  static String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
     }
-  }
-
-  /// Ringkasan diagnostik playTrack untuk tombol debug:
-  /// client pemenang, jumlah format audio, jumlah cipered, ada/tidak streamingData,
-  /// dan error per client (kalau semua gagal).
-  String _diagnostics(YtPlayResult result) {
-    final buffer = StringBuffer()
-      ..writeln('source=${result.successfulSource ?? '-'} '
-          'formats=${result.audioFormats.length} '
-          'ciphered=${result.cipheredCount} '
-          'streamingData=${result.hasStreamingData}');
-    if (result.debugErrors.isNotEmpty) {
-      buffer.writeln('errors: ${result.debugErrors.join(' | ')}');
-    }
-    return buffer.toString();
-  }
-
-  String _liveText() {
-    final s = _liveState;
-    final pos = _formatMs(s.positionMs);
-    final dur = _formatMs(s.durationMs);
-    return 'live: playing=${s.isPlaying} buffering=${s.isBuffering} '
-        'pos=$pos/$dur idx=${s.currentIndex}/${s.queueLength} '
-        'repeat=${s.repeatMode} shuffle=${s.shuffleEnabled}'
-        '${s.error != null ? ' error=${s.error}' : ''}';
-  }
-
-  static String _formatMs(int ms) {
-    final total = ms ~/ 1000;
-    final m = total ~/ 60;
-    final s = total % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
+    return '${(bytes / 1024 / 1024 / 1024).toStringAsFixed(1)} GB';
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return asyncInfo.when(
+      data: (device) => _build(device),
+      loading: () => _buildSkeleton(),
+      error: (_, __) => _buildSkeleton(),
+    );
+  }
+
+  Widget _buildSkeleton() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(14),
+        title: const Text('Memuat perangkat...',
+            style: TextStyle(color: AppTheme.textOnDark)),
+        subtitle: const Text('Tunggu sebentar',
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+      ),
+    );
+  }
+
+  Widget _build(DeviceInfo d) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Text('Profile',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          const Text(
-            'Fase 8: verifikasi audio via tombol debug di bawah (temporary, '
-            'akan dihapus Fase 9).',
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(14),
+            child: Text('Perangkat',
+                style: TextStyle(
+                    color: AppTheme.textOnDark,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15)),
           ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => _playTestTrack(_testVideoId),
-            child: const Text('DEBUG: Play Test Track (fJ9rUzIMcZQ)'),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: () => _playTestTrack(_testVideoId2),
-            child: const Text('DEBUG: Play Test 2 (dQw4w9WgXcQ)'),
-          ),
-          const SizedBox(height: 16),
-          Text('Status: $_status'),
-          const SizedBox(height: 8),
-          Text(
-            _debugInfo,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          ),
-          const SizedBox(height: 8),
-          Text(_liveText()),
+          _row(CupertinoIcons.phone, 'Model', '${d.model} (${d.manufacturer})'),
+          _row(CupertinoIcons.desktopcomputer, 'Versi Android',
+              '${d.androidVersion} (SDK ${d.sdkInt})'),
+          _row(CupertinoIcons.memory, 'RAM', '${d.ramMb} MB'),
+          _row(CupertinoIcons.opticaldisc, 'Penyimpanan',
+              '${_formatBytes(d.storageFreeMb)} bebas / ${_formatBytes(d.storageTotalMb)} total'),
         ],
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.textMuted, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        color: AppTheme.textSecondary, fontSize: 11)),
+                const SizedBox(height: 2),
+                Text(value,
+                    style: const TextStyle(
+                        color: AppTheme.textOnDark, fontSize: 13)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu info aplikasi (versi & mode performa).
+class _AppCard extends ConsumerWidget {
+  const _AppCard({required this.config});
+
+  final AsyncValue<PerformanceConfig> config;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return config.when(
+      data: (c) => _build(c),
+      loading: () => _buildSkeleton(),
+      error: (_, __) => _build(const PerformanceConfig()),
+    );
+  }
+
+  Widget _buildSkeleton() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(14),
+        title: const Text('Memuat aplikasi...',
+            style: TextStyle(color: AppTheme.textOnDark)),
+      ),
+    );
+  }
+
+  Widget _build(PerformanceConfig c) {
+    final mode = c.isLowEnd ? 'Lite' : 'Standard';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(14),
+            child: Text('Aplikasi',
+                style: TextStyle(
+                    color: AppTheme.textOnDark,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15)),
+          ),
+          _row(AppConstants.APP_NAME, 'Versi', AppConstants.APP_VERSION),
+          _row(CupertinoIcons.speedometer, 'Mode performa', mode),
+          _row(CupertinoIcons.info_circle, 'Catatan',
+              'Tanpa login — data tersimpan di perangkat.'),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.textMuted, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        color: AppTheme.textSecondary, fontSize: 11)),
+                const SizedBox(height: 2),
+                Text(value,
+                    style: const TextStyle(
+                        color: AppTheme.textOnDark, fontSize: 13)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu info tambahan.
+class _NoLoginCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(14),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceElevated,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: const Icon(CupertinoIcons.lock_shield,
+              color: AppTheme.textMuted),
+        ),
+        title: const Text('Tanpa login',
+            style: TextStyle(
+                color: AppTheme.textOnDark, fontWeight: FontWeight.w600)),
+        subtitle: const Text('Data tetap disimpan di perangkat',
+            style: TextStyle(
+                color: AppTheme.textSecondary, fontSize: 12)),
       ),
     );
   }

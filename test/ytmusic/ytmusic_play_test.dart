@@ -6,6 +6,7 @@ import 'package:jaylircy/data/ytmusic/ytmusic_constants.dart';
 import 'package:jaylircy/data/ytmusic/youtube_explode_scraper.dart';
 
 import '../fixtures/ytmusic_play_fixtures.dart';
+import '../fixtures/ytmusic_search_fixtures.dart';
 import '../helpers/fake_ytmusic_client.dart';
 
 String _clientName(Map<String, dynamic> body) =>
@@ -91,6 +92,72 @@ void main() {
       expect(result.hasStream, isFalse);
       expect(result.successfulSource, isNull);
       expect(result.audioFormats, isEmpty);
+    });
+
+    test('primary + semua Innertube gagal -> search alternatif + scraper(alt) sukses -> youtube_explode_search_fallback',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{
+          'next': nextFixtureSingleTab,
+          'player': playerFixtureEmpty,
+          'search': searchFixtureAltHatiHati,
+        },
+        playerResponses: <Map<String, dynamic>>[
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+        ],
+      );
+      final scraper = YoutubeExplodeScraper.withFetch((String id) async {
+        if (id == 'ALT_VIDEO') {
+          return <YtAudioFormat>[
+            const YtAudioFormat(
+              url: 'https://example.com/alt',
+              mimeType: 'audio/mp4',
+              bitrate: 128000,
+            ),
+          ];
+        }
+        throw Exception('yt fail');
+      });
+
+      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+
+      expect(result.streamUrl, 'https://example.com/alt');
+      expect(result.videoId, 'ALT_VIDEO');
+      expect(result.successfulSource, 'youtube_explode_search_fallback');
+      expect(result.audioFormats, hasLength(1));
+      // Search dipanggil sekali.
+      expect(fake.endpoints.where((e) => e == 'search'), hasLength(1));
+      // player dipanggil 4x (semua Innertube gagal).
+      expect(fake.endpoints.where((e) => e == 'player'), hasLength(4));
+    });
+
+    test('primary + semua Innertube + search gagal -> streamUrl null, successfulSource null',
+        () async {
+      final fake = FakeYtMusicClientMultiple(
+        <String, Map<String, dynamic>>{
+          'next': nextFixtureSingleTab,
+          'player': playerFixtureEmpty,
+          'search': searchEmpty,
+        },
+        playerResponses: <Map<String, dynamic>>[
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+          playerFixtureEmpty,
+        ],
+      );
+      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+
+      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+
+      expect(result.streamUrl, isNull);
+      expect(result.hasStream, isFalse);
+      expect(result.successfulSource, isNull);
+      expect(result.audioFormats, isEmpty);
+      expect(fake.endpoints.where((e) => e == 'search'), hasLength(1));
     });
 
     test('player request kirim extraHeaders client (X-YouTube-Client-Name/Version + X-Goog-Visitor-Id)',

@@ -12,6 +12,7 @@ import '../models/yt_top_result.dart';
 import '../models/yt_track.dart';
 import '../models/yt_thumbnail.dart';
 import '../models/yt_suggest_result.dart';
+import '../repositories/fuzzy_match.dart';
 import 'ytmusic_constants.dart';
 import 'ytmusic_client.dart';
 import 'ytmusic_parser.dart';
@@ -266,6 +267,12 @@ class YtMusicApi {
           'visitorData',
         ]) as String?;
 
+    // Kandidat judul/artis dari `next` queue (digunakan fallback search kalau
+    // semua client player gagal).
+    final candidate = _extractCandidateFromNext(nextData);
+    final candidateTitle = candidate['title'];
+    final candidateArtist = candidate['artist'];
+
     // ===== PRIMARY: youtube_explode_dart (tanpa Innertube client version) =====
     final ytScraper = scraper ?? YoutubeExplodeScraper();
     YoutubeExplodeResult? ytResult;
@@ -275,8 +282,6 @@ class YtMusicApi {
       );
     } catch (_) {
       ytResult = null;
-    } finally {
-      ytScraper.dispose();
     }
 
     List<YtAudioFormat> audioFormats = <YtAudioFormat>[];
@@ -378,6 +383,38 @@ class YtMusicApi {
       }
     }
 
+    // ===== RESILIENCE: search alternatif kalau semua client gagal =====
+    if (streamUrl == null &&
+        candidateTitle != null &&
+        candidateArtist != null &&
+        candidateTitle.isNotEmpty) {
+      try {
+        final sp = await searchPage(
+          '$candidateTitle $candidateArtist',
+          filter: 'songs',
+        );
+        final altVideoId = _findAltVideoId(sp, videoId, candidateTitle);
+        if (altVideoId != null) {
+          final ar = await ytScraper.fetchStreamData(altVideoId).timeout(
+            const Duration(seconds: 20),
+          );
+          if (ar != null && ar.streamUrl != null) {
+            for (final f in ar.audioFormats) {
+              if (seenUrls.add(f.url)) audioFormats.add(f);
+            }
+            streamUrl = ar.streamUrl;
+            successfulSource = 'youtube_explode_search_fallback';
+            // Gunakan videoId alternatif agar playable.
+            videoId = altVideoId;
+          }
+        }
+      } catch (_) {
+        // Search fallback gagal — biarkan streamUrl null, hasil tetap keluar.
+      }
+    }
+
+    ytScraper.dispose();
+
     audioFormats.sort((a, b) {
       final rankCompare = _audioRank(a).compareTo(_audioRank(b));
       if (rankCompare != 0) return rankCompare;
@@ -450,9 +487,11 @@ class YtMusicApi {
     final currentTrack = queue.isNotEmpty ? queue[0] : null;
     final title = ytResult?.title ??
         (videoDetails?['title'] as String?) ??
+        candidateTitle ??
         currentTrack?.title;
     final artist = ytResult?.artist ??
         (videoDetails?['author'] as String?) ??
+        candidateArtist ??
         currentTrack?.subtitle;
     var duration = currentTrack?.extra;
     if ((duration == null || duration.isEmpty) && videoDetails != null) {
@@ -486,6 +525,73 @@ class YtMusicApi {
       hasStreamingData: hasStreamingData,
       debugErrors: debugErrors,
     );
+  }
+
+  /// Ekstrak kandidat judul + artis dari queue track pertama di response `next`
+  /// (digunakan fallback search kalau semua client player gagal).
+  static Map<String, String?> _extractCandidateFromNext(
+    Map<String, dynamic> nextData,
+  ) {
+    final tabs = _asList(_deep(nextData, const [
+          'contents',
+          'singleColumnMusicWatchNextResultsRenderer',
+          'tabbedRenderer',
+          'watchNextTabbedResultsRenderer',
+          'tabs',
+        ])) ??
+        <dynamic>[];
+    final firstTab = tabs.isNotEmpty ? _asMap(tabs[0]) : null;
+    final queueRenderer = firstTab == null
+        ? null
+        : _asMap(_deep(firstTab, const [
+            'tabRenderer',
+            'content',
+            'musicQueueRenderer',
+            'content',
+            'playlistPanelRenderer',
+          ]));
+    final firstItem = _asList(queueRenderer?['contents'])?.first;
+    final firstItemMap = _asMap(firstItem);
+    final firstVideo =
+        firstItemMap == null ? null : _asMap(firstItemMap['playlistPanelVideoRenderer']);
+    if (firstVideo == null) return <String, String?>{};
+    return <String, String?>{
+      'title': YtMusicParser.getText(firstVideo['title']),
+      'artist': YtMusicParser.getText(
+        firstVideo['longBylineText'] ?? firstVideo['shortBylineText'],
+      ),
+    };
+  }
+
+  /// Cari alternatif videoId dari hasil search yang beda dari asli dan
+  /// judulnya cocok (contains dua arah atau similarity tinggi).
+  /// Return null kalau tidak ada yang cocok.
+  static String? _findAltVideoId(
+    YtSearchPage page,
+    String originalVideoId,
+    String originalTitle,
+  ) {
+    final origLower = originalTitle.toLowerCase();
+    for (final shelf in page.shelves) {
+      final id = _pickAltFromItems(shelf.items, originalVideoId, origLower);
+      if (id != null) return id;
+    }
+    return _pickAltFromItems(page.items, originalVideoId, origLower);
+  }
+
+  static String? _pickAltFromItems(
+    List<YtTrack> items,
+    String originalVideoId,
+    String origLower,
+  ) {
+    for (final t in items) {
+      final id = t.videoId;
+      if (id == null || id.isEmpty || id == originalVideoId) continue;
+      final title = t.title.toLowerCase();
+      if (title.contains(origLower) || origLower.contains(title)) return id;
+      if (FuzzyMatch.similarity(title, origLower) > 0.5) return id;
+    }
+    return null;
   }
 
   /// Ekstrak format audio (mimeType diawali `audio/`) dari daftar raw format.

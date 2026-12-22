@@ -259,6 +259,75 @@ final Map<String, dynamic> playerFixtureFormatsOnly = <String, dynamic>{
   },
 };
 
+/// searchFixtureAltHatiHati: search 'Hati-Hati Tulus' (filter songs) returns
+/// shelf "Lagu" dengan alternatif videoId ALT_VIDEO (judul mengandung
+/// 'Hati-Hati') — dipakai uji resilience fallback search.
+final Map<String, dynamic> searchFixtureAltHatiHati = <String, dynamic>{
+  'contents': <String, dynamic>{
+    'tabbedSearchResultsRenderer': <String, dynamic>{
+      'tabs': <dynamic>[
+        <String, dynamic>{
+          'tabRenderer': <String, dynamic>{
+            'content': <String, dynamic>{
+              'sectionListRenderer': <String, dynamic>{
+                'contents': <dynamic>[
+                  <String, dynamic>{
+                    'musicShelfRenderer': <String, dynamic>{
+                      'title': <String, dynamic>{'simpleText': 'Lagu'},
+                      'contents': <dynamic>[
+                        <String, dynamic>{
+                          'musicResponsiveListItemRenderer': <String, dynamic>{
+                            'flexColumns': <dynamic>[
+                              <String, dynamic>{
+                                'musicResponsiveListItemFlexColumnRenderer': <String, dynamic>{
+                                  'text': <String, dynamic>{
+                                    'runs': <dynamic>[
+                                      <String, dynamic>{
+                                        'text': 'Hati-Hati (Alternatif)',
+                                        'navigationEndpoint': <String, dynamic>{
+                                          'watchEndpoint': <String, dynamic>{
+                                            'videoId': 'ALT_VIDEO',
+                                          },
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                              },
+                              <String, dynamic>{
+                                'musicResponsiveListItemFlexColumnRenderer': <String, dynamic>{
+                                  'text': <String, dynamic>{'simpleText': 'Tulus'},
+                                },
+                              },
+                            ],
+                            'thumbnail': <String, dynamic>{
+                              'musicThumbnailRenderer': <String, dynamic>{
+                                'thumbnail': <String, dynamic>{
+                                  'thumbnails': <dynamic>[
+                                    <String, dynamic>{
+                                      'url': 'https://i.ytimg.com/ALT_VIDEO.jpg',
+                                      'width': 48,
+                                      'height': 48,
+                                    },
+                                  ],
+                                },
+                              },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
 /// lyricsBrowseDescriptionFixture: musicDescriptionShelfRenderer.
 final Map<String, dynamic> lyricsBrowseDescriptionFixture = <String, dynamic>{
   'contents': <String, dynamic>{
