@@ -4,11 +4,11 @@
 Fase 8 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+23)
-- Run: #50849787049 (Build APK) / #50849787251 (CI analyze+test)
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+23
-- Time: 2026-12-21T16:50Z
-- Note: PATCH Fase 4+8 (playTrack streamUrl null di device) = commit cde545b, build 1 percobaan SUKSES (CI+build hijau, release v1.0.0+23). Multi-client fallback + extraHeaders + ciphered/formats + diagnostics; 13 play test pass (4 baru). Docs rebuild 1.0.0+24 update STATUS/CHANGELOG (APK sama dengan +23).
+- Status: SUCCESS (code build 1.0.0+25)
+- Run: #50967205731 (Build APK) / #50967205489 (CI analyze+test)
+- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+25
+- Time: 2026-12-22T03:58Z
+- Note: PATCH playTrack strategi scrape = commit 3f0fc72, build 1 percobaan SUKSES (CI+build hijau, release v1.0.0+25). youtube_explode_dart 2.5.3 (primary scraping HTML YouTube, tanpa Innertube client version) + fallback Innertube ANDROID 21.03.36 / ANDROID_VR 1.65.10 / IOS 20.11.6 / WEB_REMIX dengan visitorData + header X-Goog-Visitor-Id. YtPlayResult.successfulSource (youtube_explode/innertube_android/innertube_vr/innertube_ios/innertube_web). 19 uji offline (play_track 15 + scraper 4) lulus, analyze bersih.
 
 ## Last Test Report (from HP)
 - Status: (menunggu)

@@ -1,11 +1,21 @@
 # Changelog
 
-## [1.0.0+24] — 2026-12-21
+## [1.0.0+26] — 2026-12-22
 ### Docs
-- Update STATUS.md + CHANGELOG: patch playTrack fallback (build 1.0.0+24 docs-only,
-  kode/APK sama dengan 1.0.0+23).
+- Update STATUS.md + CHANGELOG: patch playTrack strategi scrape (build 1.0.0+26 docs-only,
+  kode/APK sama dengan 1.0.0+25).
 
-## [1.0.0+23] — 2026-12-21
+## [1.0.0+25] — 2026-12-22
+### Fixed
+- playTrack strategi scrape baru (patch Fase 4+8): youtube_explode_dart 2.5.3 sebagai PRIMARY
+  (scraping HTML watch YouTube + signature decipher internal, tidak bergantung Innertube
+  client version) + fallback Innertube clients versi baru (ANDROID 21.03.36 → ANDROID_VR
+  1.65.10 → IOS 20.11.6 → WEB_REMIX), berhenti di pertama dengan URL audio langsung.
+  visitorData dari `responseContext.next` dikirim ke semua request `/player` (body
+  `context.client.visitorData` + header `X-Goog-Visitor-Id`). `YtPlayResult.successfulSource`
+  (`youtube_explode`/`innertube_android`/`innertube_vr`/`innertube_ios`/`innertube_web`/null).
+  Tombol debug Profile menampilkan `source=X` + tombol test 2 (dQw4w9WgXcQ).
+  19 uji offline (play_track 15 + scraper 4) lulus, analyze bersih.
 ### Fixed
 - playTrack `streamUrl == null` di device (patch Fase 4+8): multi-client fallback
   (ANDROID_MUSIC -> ANDROID_VR -> IOS -> WEB_REMIX) dengan header client per klien
