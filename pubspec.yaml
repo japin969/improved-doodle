@@ -12,10 +12,12 @@ dependencies:
   cupertino_icons: 1.0.8
   cached_network_image: 3.3.1
   dio: 5.4.0
-  # youtube_explode_dart 3.1.0 (pin exact, tanpa ^): scraping HTML watch
+  # youtube_explode_dart 2.5.3 (pin exact, tanpa ^): scraping HTML watch
   # YouTube + signature decipher internal, tidak bergantung Innertube client
   # version. Digunakan sebagai primary stream resolver di playTrack.
-  youtube_explode_dart: 3.1.0
+  # Digunakan 2.5.3 (bukan 3.1.0) karena 3.x butuh path ^1.9.1 yang bentrok
+  # dengan flutter_test dari SDK (path 1.9.0).
+  youtube_explode_dart: 2.5.3
   flutter_riverpod: 2.5.1
   path_provider: 2.1.4
 
