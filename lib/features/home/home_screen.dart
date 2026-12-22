@@ -64,7 +64,7 @@ class HomeNotifier extends AsyncNotifier<List<YtSection>> {
 }
 
 final homeProvider =
-    AsyncNotifierProvider<HomeNotifier, List<YtSection>>(() => HomeNotifier());
+    AsyncNotifierProvider<HomeNotifier, List<YtSection>>((ref) => HomeNotifier(ref));
 
 /// Skeletontas tunggal (bar gelap berdenyut halus, tanpa paket tambahan).
 class SkeletonBar extends StatefulWidget {
