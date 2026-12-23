@@ -39,11 +39,15 @@ class SpotifyWebClient {
 
     // GET embed page untuk ambil token
     const embedUrl = 'https://open.spotify.com/embed/track/11dFghVXANMlKmJXsNCbNl';
-    final response = await _dio.get(embedUrl);
+    final response = await _dio.get(
+      embedUrl,
+      options: Options(responseType: ResponseType.plain),
+    );
     final html = response.data as String;
 
     // Parse __NEXT_DATA__ script
-    final scriptRegex = RegExp(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>');
+    final scriptRegex = RegExp(
+        r'<script id="__NEXT_DATA__" type="application/json">([\s\S]*?)</script>');
     final match = scriptRegex.firstMatch(html);
     if (match == null) {
       throw const SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
@@ -64,13 +68,17 @@ class SpotifyWebClient {
 
   /// Detail embed (track/album/playlist/artist): GET /embed/{type}/{id} -> parse __NEXT_DATA__
   Future<SpotifyDetail> getDetail(String type, String urlOrId) async {
-    final id = _extractId(urlOrId);
+    final id = extractId(urlOrId);
     final url = 'https://open.spotify.com/embed/$type/$id';
 
-    final response = await _dio.get(url);
+    final response = await _dio.get(
+      url,
+      options: Options(responseType: ResponseType.plain),
+    );
     final html = response.data as String;
 
-    final scriptRegex = RegExp(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>');
+    final scriptRegex = RegExp(
+        r'<script id="__NEXT_DATA__" type="application/json">([\s\S]*?)</script>');
     final match = scriptRegex.firstMatch(html);
     if (match == null) {
       throw const SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
@@ -151,7 +159,7 @@ class SpotifyWebClient {
 
   void dispose() => _dio.close();
 
-  static String _extractId(String urlOrId) {
+  static String extractId(String urlOrId) {
     // Coba regex untuk tipe+id
     final typeIdRegex = RegExp(r'(track|album|playlist|artist)[/:]([A-Za-z0-9]+)');
     final match = typeIdRegex.firstMatch(urlOrId);

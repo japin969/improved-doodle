@@ -8,12 +8,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/playback_controller.dart';
+import '../../services/scroll_provider.dart';
 import './home/home_screen.dart';
 import './library/library_screen.dart';
 import './profile/profile_screen.dart';
 import './search/search_screen.dart';
 
-/// Scaffold utama: 4 tab glass iOS floating dock + mini bar pemutar.
+/// Scaffold utama: 4 tab glass iOS floating dock collapsible + mini bar pemutar.
+///
+/// Dock melipat (compact, hanya ikon tab aktif) saat scroll ke bawah, dan
+/// mekar kembali (4 ikon + label) saat scroll ke atas, dengan AnimatedContainer
+/// 250ms Curves.easeOutCubic (Lirava-style floating nav).
 class MainScaffold extends ConsumerStatefulWidget {
   const MainScaffold({super.key});
 
@@ -45,9 +50,14 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     CupertinoIcons.person_fill,
   ];
 
+  /// Saat scroll turun melewati header (~120px), dock melipat ke pill kompak.
+  static const double _collapseThreshold = 120.0;
+
   @override
   Widget build(BuildContext context) {
     final playback = ref.watch(playbackStateProvider);
+    final scroll = ref.watch(scrollPixelsProvider);
+    final collapsed = scroll.scrollingDown && scroll.pixels > _collapseThreshold;
     final showMini = playback.currentTitle != null ||
         playback.isBuffering ||
         playback.isResolving;
@@ -72,14 +82,21 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                         .togglePlayback(),
                   ),
                 ),
-              _GlassDock(
-                index: _index,
-                labels: _labels,
-                icons: _icons,
-                onTap: (int index) {
-                  HapticFeedback.lightImpact();
-                  setState(() => _index = index);
-                },
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                width: collapsed ? 64.0 : double.infinity,
+                height: collapsed ? 52.0 : 76.0,
+                child: _GlassDock(
+                  index: _index,
+                  labels: _labels,
+                  icons: _icons,
+                  collapsed: collapsed,
+                  onTap: (int index) {
+                    HapticFeedback.lightImpact();
+                    setState(() => _index = index);
+                  },
+                ),
               ),
             ],
           ),
@@ -234,30 +251,36 @@ class _MiniPlayerBar extends StatelessWidget {
 
 /// Dock glass melayang: pill radius 32, fill hex alpha, highlight gradient
 /// tipis, tab aktif dengan pill highlight ungu + AnimatedContainer 200ms.
+/// Saat [collapsed] hanya menampilkan ikon tab aktif (tanpa label) dalam
+/// pill kompak.
 class _GlassDock extends StatelessWidget {
   const _GlassDock({
     required this.index,
     required this.labels,
     required this.icons,
+    required this.collapsed,
     required this.onTap,
   });
 
   final int index;
   final List<String> labels;
   final List<IconData> icons;
+  final bool collapsed;
   final ValueChanged<int> onTap;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(collapsed ? 26.0 : 32.0),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: collapsed
+              ? const EdgeInsets.symmetric(vertical: 8)
+              : const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0xDD15151D),
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(collapsed ? 26.0 : 32.0),
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -266,8 +289,11 @@ class _GlassDock extends StatelessWidget {
             ),
           ),
           child: Row(
+            mainAxisAlignment:
+                collapsed ? MainAxisAlignment.center : MainAxisAlignment.spaceAround,
             children: List<Widget>.generate(labels.length, (int i) {
               final active = i == index;
+              if (collapsed && i != index) return const SizedBox.shrink();
               return Expanded(
                 child: GestureDetector(
                   onTap: () => onTap(i),
@@ -275,32 +301,36 @@ class _GlassDock extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOut,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    padding: collapsed
+                        ? const EdgeInsets.symmetric(vertical: 6)
+                        : const EdgeInsets.symmetric(vertical: 6),
                     decoration: BoxDecoration(
                       color: active ? const Color(0x1F8B5CF6) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Icon(
                           icons[i],
-                          size: 22,
+                          size: collapsed ? 26.0 : 22.0,
                           color: active
                               ? AppTheme.accentPurple
                               : const Color(0xFF7A7A88),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          labels[i],
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: active
-                                ? AppTheme.accentPurple
-                                : const Color(0xFF7A7A88),
+                        if (!collapsed) ...<Widget>[
+                          const SizedBox(height: 2),
+                          Text(
+                            labels[i],
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: active
+                                  ? AppTheme.accentPurple
+                                  : const Color(0xFF7A7A88),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

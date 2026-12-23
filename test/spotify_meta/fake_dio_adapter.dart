@@ -18,6 +18,7 @@ class FakeCall {
     required this.uri,
     required this.queryParameters,
     required this.responseType,
+    this.body,
   });
 
   final String method;
@@ -26,6 +27,7 @@ class FakeCall {
   final String uri;
   final Map<String, dynamic>? queryParameters;
   final ResponseType? responseType;
+  final String? body;
 
   String get key => '$baseUrl$path';
 }
@@ -45,6 +47,10 @@ class FakeDioAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    String? body;
+    if (requestStream != null) {
+      body = await requestStream.map((b) => String.fromCharCodes(b)).join();
+    }
     final call = FakeCall(
       method: options.method,
       baseUrl: options.baseUrl,
@@ -52,6 +58,7 @@ class FakeDioAdapter implements HttpClientAdapter {
       uri: options.uri.toString(),
       queryParameters: options.queryParameters,
       responseType: options.responseType,
+      body: body,
     );
     calls.add(call);
     final reply =

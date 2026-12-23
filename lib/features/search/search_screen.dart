@@ -12,6 +12,7 @@ import '../../data/models/unified_track.dart';
 import '../../data/models/yt_top_result.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../services/playback_controller.dart';
+import '../../services/scroll_provider.dart';
 import 'widgets/filter_chips.dart';
 import 'widgets/search_track_tile.dart';
 import 'widgets/top_result_card.dart';
@@ -611,20 +612,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         fit: StackFit.expand,
         children: <Widget>[
           const AmbientBackground(),
-          CustomScrollView(
-            controller: _scrollController,
-            slivers: <Widget>[
-              SliverToBoxAdapter(child: _header()),
-              SliverToBoxAdapter(child: _searchField()),
-              SliverToBoxAdapter(
-                child: FilterChipsRow(
-                  filters: kSearchFilterLabels,
-                  selected: _labelForFilter(state.filter),
-                  onSelected: _onFilterLabel,
+          NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              ref.read(scrollPixelsProvider.notifier).setPixels(
+                    notification.metrics.pixels,
+                  );
+              return false;
+            },
+            child: CustomScrollView(
+              controller: _scrollController,
+              slivers: <Widget>[
+                SliverToBoxAdapter(child: _header()),
+                SliverToBoxAdapter(child: _searchField()),
+                SliverToBoxAdapter(
+                  child: FilterChipsRow(
+                    filters: kSearchFilterLabels,
+                    selected: _labelForFilter(state.filter),
+                    onSelected: _onFilterLabel,
+                  ),
                 ),
-              ),
-              ..._buildSlivers(state),
-            ],
+                ..._buildSlivers(state),
+              ],
+            ),
           ),
         ],
       ),

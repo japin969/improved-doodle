@@ -8,6 +8,7 @@ import '../../data/models/yt_track.dart';
 import '../../data/repositories/home_repository.dart';
 import '../../services/performance_config.dart';
 import '../../services/playback_controller.dart';
+import '../../services/scroll_provider.dart';
 import 'widgets/home_shelf.dart';
 import 'widgets/skeleton_shelf.dart';
 
@@ -228,10 +229,17 @@ class HomeScreen extends ConsumerWidget {
           RefreshIndicator(
             color: AppTheme.accentPurple,
             onRefresh: () => _refresh(ref),
-            child: CustomScrollView(
-              slivers: <Widget>[
-                SliverToBoxAdapter(child: _header(ref)),
-                async.when(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                ref.read(scrollPixelsProvider.notifier).setPixels(
+                      notification.metrics.pixels,
+                    );
+                return false;
+              },
+              child: CustomScrollView(
+                slivers: <Widget>[
+                  SliverToBoxAdapter(child: _header(ref)),
+                  async.when(
                   data: (HomeFeedPage feed) {
                     final sections = feed.sections;
                     if (sections.isEmpty) return _empty();
@@ -256,6 +264,7 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         ],
       ),
     );
