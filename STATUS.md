@@ -1,13 +1,13 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 9.6 — DONE (audit playability + Liquid Glass + resolver logging & fallback title cleanup)
+Fase 9.6 — DONE (audit playability + Liquid Glass + resolver logging + floating collapsible nav + script verification tests)
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+31; GitHub Actions ci.yml #51323237629 + build.yml #51323237580 both success on commit 86dda07)
-- GitHub Release v1.0.0+31: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0%2B31 (app-release.apk, obfuscated + split-debug-info, Flutter 3.24.5, JDK 17)
+- Status: SUCCESS (code build 1.0.0+32; GitHub Actions ci.yml #51330503106 + build.yml #51330503013 both success on commit 834ba6e)
+- GitHub Release v1.0.0+32: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0%2B32 (app-release.apk, obfuscated + split-debug-info, Flutter 3.24.5, JDK 17)
 - Local release APK: build/app/outputs/flutter-apk/app-release.apk
-- Last Test Report: `flutter test` +158 passed, ~26 skipped (tag `live`), 0 failed; `flutter analyze` — 0 issues (0 error/warning/info)
+- Last Test Report: `flutter test` +164 passed, ~26 skipped (tag `live`), 0 failed; `flutter analyze` — 0 issues (0 error/warning/info)
 - Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer (setelah verifikasi audio + UI 9.6 di HP)
 
 ## Fase 9.6 Audit 2 (Playability + Liquid Glass)
@@ -15,9 +15,10 @@ Fase 9.6 — DONE (audit playability + Liquid Glass + resolver logging & fallbac
 - Playability bug fixed: track_card_horizontal.dart `playable = track.hasVideoId` → `track.isPlayable` (ADMUSIFY/SoundCloud cards no longer show non-playable).
 - playUnifiedTrack/playTopResult: preserve UnifiedTrack source/sourceId/sourceUrl/albumName/previewUrl/genre (native stream native, not re-derived from videoId).
 - Resolver: added kDebugMode logging per step (source tried, hasStream, full/urls, error, playByQuery query); playByQuery now cleans title from (Official Video)/(Official Audio)/(Lyrics)/[MV]/[Official Music Video] suffixes (loop until stable).
-- Liquid Glass (Lirava style): BackdropFilter(ImageFilter.blur sigmaX/Y=10) ONLY on floating _GlassDock + _MiniPlayerBar (cards in list remain transparent hex-alpha + hairline border, no blur for RAM). Theme already #07070A base + glow; surfaces 0xCC14141C, border 0x1AFFFFFF, radius 16-20.
-- Widget test added: test/services/playability_widget_test.dart — 4 tests: (1) tap admusify card → resolve → setQueue → play; (2) tap YTMusic card → same; (3) resolver all-fail → state.error + isPlaying false; (4) preview URL (30sec) never in setQueue (guard).
-- version 1.0.0+31; analyze 0 issues; 158 tests pass.
+- Liquid Glass (Lirava style): BackdropFilter(ImageFilter.blur sigmaX/Y=10) ONLY on floating _GlassDock + _MiniPlayerBar (cards in list remain transparent hex-alpha + hairline border, no blur for RAM). Theme #07070A base + glow; surfaces 0xCC14141C, border 0x1AFFFFFF, radius 16-20.
+- Floating collapsible bottom nav: dock melipat (compact, hanya ikon tab aktif) saat scroll ke bawah melewati header (~120px), mekar kembali (4 ikon + label) saat scroll ke atas, AnimatedContainer 250ms Curves.easeOutCubic, ValueNotifier/ScrollNotifier via scroll_provider.dart; Home & Search melaporkan offset lewat NotificationListener<ScrollNotification>.
+- Widget tests added: test/services/playability_widget_test.dart (4 tests: tap admusify/YTMusic card → setQueue → play; resolver all-fail → error; preview URL never in setQueue) + test/spotify_meta/spotify_web_client_test.dart (6 tests: token scrape+cache 30menit, getDetail entity parse, pathfinder operationName+sha256Hash+bearer, extractId, previewUrl metadata-only).
+- version 1.0.0+32; analyze 0 issues; 164 tests pass.
 
 ## Fase 9.6 Summary
 - Multi-source Home feed: YTMusic + ADMUSIFY (trending/pop/galau/dangdut/akustik) + SoundCloud Trending + 5 curated searches → minimal 8–12 shelf beragam, playable-first, dedupe by videoId/sourceId/title|subtitle, cache TTL 10 menit + pull-to-refresh.

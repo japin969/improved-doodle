@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0+32] — 2026-12-23
+### Fixed
+- Playability root cause: track_card_horizontal.dart `playable = track.hasVideoId` → `track.isPlayable` (ADMUSIFY/SoundCloud cards no longer show non-playable).
+- playUnifiedTrack/playTopResult now preserve UnifiedTrack source/sourceId/sourceUrl/albumName/previewUrl/genre → native stream (admusify_full/soundcloud_hls) instead of re-deriving from videoId.
+- MultiSourcePlaybackResolver: added kDebugMode logging per step; playByQuery cleans title from (Official Video)/(Official Audio)/(Lyrics)/[MV]/[Official Music Video] suffixes.
+- Floating collapsible bottom nav: dock melipat saat scroll ke bawah, mekar saat scroll ke atas (AnimatedContainer 250ms Curves.easeOutCubic); scroll_provider.dart + NotificationListener di Home/Search.
+- Liquid Glass (Lirava): BackdropFilter(ImageFilter.blur sigmaX/Y=10) ONLY on floating _GlassDock + _MiniPlayerBar; cards remain transparent hex-alpha (RAM-safe).
+- Spotify Web Client: responseType: ResponseType.plain untuk embed GET (HTML tidak di-parse sebagai JSON); extractId dibuat publik.
+### Added
+- Widget test: test/services/playability_widget_test.dart (4 tests: tap admusify/YTMusic card → setQueue → play; resolver all-fail → error; preview URL never in setQueue).
+- Widget test: test/spotify_meta/spotify_web_client_test.dart (6 tests: token scrape+cache 30menit, getDetail entity parse, pathfinder operationName+sha256Hash+bearer token, extractId, previewUrl metadata-only).
+- Service: lib/services/scroll_provider.dart (ScrollNotifier + scrollPixelsProvider).
+- Analyze 0 issues; 164 tests pass; v1.0.0+32 (ci #51330503106 + build #51330503013 success; Release v1.0.0+32).
+
 ## [1.0.0+31] — 2026-12-23
 ### Fixed
 - Playability: track_card_horizontal.dart `playable = track.hasVideoId` → `track.isPlayable` (ADMUSIFY/SoundCloud cards no longer show music_note/non-playable).
