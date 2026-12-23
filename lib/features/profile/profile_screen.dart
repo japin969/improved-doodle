@@ -23,20 +23,20 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: AppTheme.background,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
+          const SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Profile',
+                  Text('Profile',
                       style: TextStyle(
                           color: AppTheme.textOnDark,
                           fontWeight: FontWeight.bold,
                           fontSize: 24)),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text('Akun & informasi perangkat',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppTheme.textSecondary, fontSize: 13)),
                 ],
               ),
@@ -85,7 +85,7 @@ class _DeviceInfoCard extends ConsumerWidget {
     return info.when(
       data: (device) => _build(device),
       loading: () => _buildSkeleton(),
-      error: (_, __) => _buildSkeleton(),
+      error: (_, __) => _buildError(),
     );
   }
 
@@ -93,12 +93,40 @@ class _DeviceInfoCard extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: AppTheme.cardDecoration,
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(14),
-        title: const Text('Memuat perangkat...',
-            style: TextStyle(color: AppTheme.textOnDark)),
-        subtitle: const Text('Tunggu sebentar',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+      child: const ListTile(
+        contentPadding: EdgeInsets.all(14),
+        title: Text(
+          'Memuat perangkat...',
+          style: TextStyle(color: AppTheme.textOnDark),
+        ),
+        subtitle: Text(
+          'Tunggu sebentar',
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildError() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Padding(
+            padding: EdgeInsets.all(14),
+            child: Text(
+              'Perangkat',
+              style: TextStyle(
+                color: AppTheme.textOnDark,
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+              ),
+            ),
+          ),
+          _row(CupertinoIcons.info_circle, 'Info', 'Tidak dapat diambil'),
+        ],
       ),
     );
   }
@@ -122,7 +150,7 @@ class _DeviceInfoCard extends ConsumerWidget {
           _row(CupertinoIcons.desktopcomputer, 'Versi Android',
               '${d.androidVersion} (SDK ${d.sdkInt})'),
           _row(CupertinoIcons.info_circle, 'RAM', '${d.ramMb} MB'),
-          _row(CupertinoIcons.opticaldisc, 'Penyimpanan',
+          _row(CupertinoIcons.folder, 'Penyimpanan',
               '${_formatBytes(d.storageFreeMb)} bebas / ${_formatBytes(d.storageTotalMb)} total'),
         ],
       ),
@@ -175,9 +203,9 @@ class _AppCard extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: AppTheme.cardDecoration,
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(14),
-        title: const Text('Memuat aplikasi...',
+      child: const ListTile(
+        contentPadding: EdgeInsets.all(14),
+        title: Text('Memuat aplikasi...',
             style: TextStyle(color: AppTheme.textOnDark)),
       ),
     );
@@ -199,6 +227,7 @@ class _AppCard extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                     fontSize: 15)),
           ),
+          _row(CupertinoIcons.info_circle, 'Nama', 'Jaylircy'),
           _row(CupertinoIcons.info_circle, 'Versi', AppConstants.APP_VERSION),
           _row(CupertinoIcons.speedometer, 'Mode performa', mode),
           _row(CupertinoIcons.info_circle, 'Catatan',
@@ -252,15 +281,14 @@ class _NoLoginCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           alignment: Alignment.center,
-          child: const Icon(CupertinoIcons.lock_shield,
-              color: AppTheme.textMuted),
+          child:
+              const Icon(CupertinoIcons.lock_shield, color: AppTheme.textMuted),
         ),
         title: const Text('Tanpa login',
             style: TextStyle(
                 color: AppTheme.textOnDark, fontWeight: FontWeight.w600)),
         subtitle: const Text('Data tetap disimpan di perangkat',
-            style: TextStyle(
-                color: AppTheme.textSecondary, fontSize: 12)),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
       ),
     );
   }

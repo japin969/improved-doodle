@@ -16,14 +16,24 @@ YtAudioFormat _aStream({
 
 void main() {
   group('YoutubeExplodeScraper.fetchStreamData', () {
-    test('manifest 3 audio streams -> 3 formats, urutan m4a bitrate desc, streamUrl = m4a tertinggi',
+    test(
+        'manifest 3 audio streams -> 3 formats, urutan m4a bitrate desc, streamUrl = m4a tertinggi',
         () async {
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async =>
-          <YtAudioFormat>[
-            _aStream(url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
-            _aStream(url: 'https://example.com/webm-160k', isMp4: false, bitrate: 160000),
-            _aStream(url: 'https://example.com/m4a-256k', isMp4: true, bitrate: 256000),
-          ]);
+      final scraper =
+          YoutubeExplodeScraper.withFetch((String id) async => <YtAudioFormat>[
+                _aStream(
+                    url: 'https://example.com/m4a-128k',
+                    isMp4: true,
+                    bitrate: 128000),
+                _aStream(
+                    url: 'https://example.com/webm-160k',
+                    isMp4: false,
+                    bitrate: 160000),
+                _aStream(
+                    url: 'https://example.com/m4a-256k',
+                    isMp4: true,
+                    bitrate: 256000),
+              ]);
 
       final result = await scraper.fetchStreamData('x');
 
@@ -62,10 +72,13 @@ void main() {
 
     test('metadata fetch gagal -> formats tetap return, title/artist null',
         () async {
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async =>
-          <YtAudioFormat>[
-            _aStream(url: 'https://example.com/m4a-128k', isMp4: true, bitrate: 128000),
-          ]);
+      final scraper =
+          YoutubeExplodeScraper.withFetch((String id) async => <YtAudioFormat>[
+                _aStream(
+                    url: 'https://example.com/m4a-128k',
+                    isMp4: true,
+                    bitrate: 128000),
+              ]);
 
       final result = await scraper.fetchStreamData('x');
 

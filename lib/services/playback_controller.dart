@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/audio_item.dart';
 import '../data/models/playback_state.dart';
-import '../data/models/yt_play_result.dart';
 import '../data/ytmusic/ytmusic_api.dart';
 import '../data/ytmusic/ytmusic_constants.dart';
 import '../services/audio_channel.dart';
@@ -63,11 +62,13 @@ class PlaybackStateUI {
 /// MiniPlayer/FullPlayer penuh tetap Fase 10; di sini hanya indikator toast/bar
 /// tipis yang cukup.
 class PlaybackController extends StateNotifier<PlaybackStateUI> {
-  PlaybackController() : super(const PlaybackStateUI()) {
-    _initAudioStream();
-  }
+  bool _streamSubscribed = false;
 
-  void _initAudioStream() {
+  PlaybackController() : super(const PlaybackStateUI());
+
+  void _ensureAudioStream() {
+    if (_streamSubscribed) return;
+    _streamSubscribed = true;
     // Subscribe sekali ke stream state native; dispose saat controller dibuang.
     AudioChannel.stateStream.listen((PlaybackState s) {
       state = state.copyWith(
@@ -91,6 +92,7 @@ class PlaybackController extends StateNotifier<PlaybackStateUI> {
     String? thumbnail,
   }) async {
     state = state.copyWith(error: null, isBuffering: true);
+    _ensureAudioStream();
 
     try {
       final api = YtMusicApi();
@@ -146,6 +148,12 @@ class PlaybackController extends StateNotifier<PlaybackStateUI> {
   int _parseDurationMs(String? duration) {
     if (duration == null || duration.isEmpty) return 0;
     final parts = duration.split(':');
+    if (parts.length == 3) {
+      final h = int.tryParse(parts[0]) ?? 0;
+      final m = int.tryParse(parts[1]) ?? 0;
+      final s = int.tryParse(parts[2]) ?? 0;
+      return ((h * 3600) + (m * 60) + s) * 1000;
+    }
     if (parts.length == 2) {
       final m = int.tryParse(parts[0]) ?? 0;
       final s = int.tryParse(parts[1]) ?? 0;
@@ -162,6 +170,10 @@ final playbackControllerProvider =
 });
 
 /// Provider convenience: state pemutaran saat ini.
+///
+/// Catatan Riverpod 2.5: StateNotifierProvider mengembalikan state sebagai
+/// value; `.notifier` untuk method. Karena itu watch langsung mengembalikan
+/// PlaybackStateUI (bukan StateNotifier).
 final playbackStateProvider = Provider<PlaybackStateUI>((ref) {
-  return ref.watch(playbackControllerProvider).state;
+  return ref.watch(playbackControllerProvider);
 });

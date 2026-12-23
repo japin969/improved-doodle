@@ -1,21 +1,47 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 8 — DONE
+Fase 9 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+25)
-- Run: #50967205731 (Build APK) / #50967205489 (CI analyze+test)
-- APK: https://github.com/japin969/improved-doodle/releases/tag/v1.0.0+25
-- Time: 2026-12-22T03:58Z
-- Note: PATCH playTrack strategi scrape = commit 3f0fc72, build 1 percobaan SUKSES (CI+build hijau, release v1.0.0+25). youtube_explode_dart 2.5.3 (primary scraping HTML YouTube, tanpa Innertube client version) + fallback Innertube ANDROID 21.03.36 / ANDROID_VR 1.65.10 / IOS 20.11.6 / WEB_REMIX dengan visitorData + header X-Goog-Visitor-Id. YtPlayResult.successfulSource (youtube_explode/innertube_android/innertube_vr/innertube_ios/innertube_web). 19 uji offline (play_track 15 + scraper 4) lulus, analyze bersih.
+- Status: SUCCESS (code build 1.0.0+27)
+- Local release APK: `build/app/outputs/flutter-apk/app-release.apk` (~50.1 MB,
+  obfuscated + split-debug-info, Flutter 3.24.5, JDK 17) — SUCCESS.
+- GitHub Actions: `ci.yml` (analyze+test) + `build.yml` (release APK + GitHub
+  Release v1.0.0+27) run on push to main; release v1.0.0+27 after Actions green.
+- Last Test Report: `flutter test` +133 passed, ~26 skipped (tag `live`),
+  0 failed; `flutter analyze` — no issues (0 errors/warnings/infos).
+- Release: v1.0.0+27 (APK artifact + GitHub Release after Actions green).
+- Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer.
 
-## Last Test Report (from HP)
-- Status: (menunggu)
-- Notes: —
-
-## Next Phase
-Fase 9 — UI Home/Search/Player lengkap
+## Fase 9 Summary
+- Theme dark glass iOS: bg 0xFF0D0D12, surface 0xFF1A1A24, seed 0xFF7C3AED,
+  accent2 0xFF22D3EE; glass alpha/border/gradient, radius/type tokens; NO
+  BackdropFilter/ImageFiltered/blur/Opacity in list.
+- `MainScaffold`: 4 tab glass bottom nav (Home/Search/Library/Profile,
+  CupertinoIcons) + IndexedStack + thin glass playback bar.
+- Home live: `HomeNotifier`/`homeProvider` (getHome + browsePage continuation
+  append), per-shelf infinite scroll (near-end listener + `_loadingMore` guard),
+  pull-to-refresh, 2–3 skeleton shimmer, error/retry, empty; tap track →
+  playbackController.playTrack → AudioChannel queue/play + glass snackbar;
+  non-videoId → "Detail ... coming soon".
+- Search live: `SearchNotifier`/`searchProvider` (400ms debounce, filter chips
+  All/Songs/Albums/Artists/Playlists, topResult card, shelves/items, infinite
+  scroll continuation, footer skeleton, error/retry, suggestions/empty),
+  CupertinoSearchTextField, HD Deezer cover preference.
+- `PlaybackController` minimal: lazy AudioChannel stream subscription,
+  `playbackStateProvider` Riverpod 2.5 fix, h:mm:ss + m:ss duration parse.
+- `playTrack` resilience: primary + all Innertube fail → max 1 search fallback
+  (`searchPage("$title $artist", filter: 'songs')`) → alt videoId (not original,
+  fuzzy) → `YoutubeExplodeScraper.fetchStreamData(alt)`; sets streamUrl/
+  audioFormats/videoId and `successfulSource = youtube_explode_search_fallback`;
+  all fail → null/null. 2 unit tests (success + all-fail).
+- Profile clean (debug buttons removed): DeviceInfo card (model/manufacturer,
+  Android/SDK, RAM, storage free/total), App card (Jaylircy, APP_VERSION,
+  Standard/Lite), no-login card, safe error fallback. Library placeholder glass.
+- 3 offline widget tests (MainScaffold 4 tabs + clean Profile, HomeScreen fake
+  API shelf/item, SearchScreen filters + empty state). Analyze/test green,
+  local release APK build green.
 
 ## Notes
 - GitHub signing secrets belum di-set. Build release memakai debug signing fallback

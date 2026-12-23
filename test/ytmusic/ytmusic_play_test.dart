@@ -15,7 +15,8 @@ String _clientName(Map<String, dynamic> body) =>
 
 void main() {
   group('YtMusicApi.playTrack', () {
-    test('youtube_explode sukses -> streamUrl dari scraper, Innertube tidak dipanggil',
+    test(
+        'youtube_explode sukses -> streamUrl dari scraper, Innertube tidak dipanggil',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
@@ -30,7 +31,8 @@ void main() {
         ],
       );
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, 'https://example.com/yt-url');
       expect(result.successfulSource, 'youtube_explode');
@@ -39,15 +41,18 @@ void main() {
       expect(fake.endpoints.where((e) => e == 'player'), isEmpty);
     });
 
-    test('youtube_explode gagal -> fallback ANDROID berhasil -> innertube_android',
+    test(
+        'youtube_explode gagal -> fallback ANDROID berhasil -> innertube_android',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
         playerResponses: <Map<String, dynamic>>[playerFixture],
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, 'https://example.com/m4a-high');
       expect(result.successfulSource, 'innertube_android');
@@ -55,7 +60,8 @@ void main() {
       expect(fake.endpoints.where((e) => e == 'player'), hasLength(1));
     });
 
-    test('youtube_explode + ANDROID gagal -> fallback ANDROID_VR -> innertube_vr',
+    test(
+        'youtube_explode + ANDROID gagal -> fallback ANDROID_VR -> innertube_vr',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
@@ -64,16 +70,19 @@ void main() {
           playerFixture,
         ],
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, 'https://example.com/m4a-high');
       expect(result.successfulSource, 'innertube_vr');
       expect(fake.endpoints.where((e) => e == 'player'), hasLength(2));
     });
 
-    test('semua gagal -> streamUrl null, successfulSource null, hasStream false',
+    test(
+        'semua gagal -> streamUrl null, successfulSource null, hasStream false',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{'next': nextFixtureSingleTab},
@@ -84,9 +93,11 @@ void main() {
           playerFixtureEmpty,
         ],
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, isNull);
       expect(result.hasStream, isFalse);
@@ -94,7 +105,8 @@ void main() {
       expect(result.audioFormats, isEmpty);
     });
 
-    test('primary + semua Innertube gagal -> search alternatif + scraper(alt) sukses -> youtube_explode_search_fallback',
+    test(
+        'primary + semua Innertube gagal -> search alternatif + scraper(alt) sukses -> youtube_explode_search_fallback',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{
@@ -122,7 +134,8 @@ void main() {
         throw Exception('yt fail');
       });
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, 'https://example.com/alt');
       expect(result.videoId, 'ALT_VIDEO');
@@ -134,7 +147,8 @@ void main() {
       expect(fake.endpoints.where((e) => e == 'player'), hasLength(4));
     });
 
-    test('primary + semua Innertube + search gagal -> streamUrl null, successfulSource null',
+    test(
+        'primary + semua Innertube + search gagal -> streamUrl null, successfulSource null',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{
@@ -149,9 +163,11 @@ void main() {
           playerFixtureEmpty,
         ],
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, isNull);
       expect(result.hasStream, isFalse);
@@ -160,7 +176,8 @@ void main() {
       expect(fake.endpoints.where((e) => e == 'search'), hasLength(1));
     });
 
-    test('player request kirim extraHeaders client (X-YouTube-Client-Name/Version + X-Goog-Visitor-Id)',
+    test(
+        'player request kirim extraHeaders client (X-YouTube-Client-Name/Version + X-Goog-Visitor-Id)',
         () async {
       final fake = FakeYtMusicClientMultiple(
         <String, Map<String, dynamic>>{
@@ -176,8 +193,7 @@ void main() {
       expect(headers['X-YouTube-Client-Version'], '21.03.36');
     });
 
-    test('visitorData dari next dikirim ke /player (body + header)',
-        () async {
+    test('visitorData dari next dikirim ke /player (body + header)', () async {
       final nextWithVisitor = Map<String, dynamic>.from(nextFixtureSingleTab);
       nextWithVisitor['responseContext'] = <String, dynamic>{
         'visitorData': 'VISITOR_DATA_123',
@@ -208,7 +224,8 @@ void main() {
           'browse:MPLYt_related_tok': relatedBrowseFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
       final api = YtMusicApi(client: fake);
 
       final result = await api.playTrack('testVideoId', scraper: scraper);
@@ -259,9 +276,11 @@ void main() {
           'browse:MPLYt_related_tok': relatedBrowseFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, 'https://example.com/webm-opus');
       expect(result.audioFormats, hasLength(1));
@@ -277,9 +296,11 @@ void main() {
           'browse:MPLYt_related_tok': relatedBrowseFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, isNull);
       expect(result.hasStream, isFalse);
@@ -300,9 +321,11 @@ void main() {
         },
         failingKeys: <String>{'player'},
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.streamUrl, isNull);
       expect(result.hasStream, isFalse);
@@ -323,9 +346,11 @@ void main() {
         },
         failingKeys: <String>{'browse:MPLYt_lyrics_tok'},
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.lyrics, isNull);
       expect(result.streamUrl, 'https://example.com/m4a-high');
@@ -342,9 +367,11 @@ void main() {
         },
         failingKeys: <String>{'browse:MPLYt_related_tok'},
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.related, isEmpty);
       expect(result.streamUrl, 'https://example.com/m4a-high');
@@ -361,9 +388,11 @@ void main() {
           'browse:MPLYt_related_tok': relatedBrowseFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.lyrics, isNotNull);
       expect(result.lyrics!.synced, isFalse);
@@ -380,9 +409,11 @@ void main() {
           'browse:MPLYt_related_tok': relatedBrowseFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.lyrics, isNull);
       expect(result.streamUrl, 'https://example.com/m4a-high');
@@ -398,9 +429,11 @@ void main() {
           'player': playerFixture,
         },
       );
-      final scraper = YoutubeExplodeScraper.withFetch((String id) async => throw Exception('yt fail'));
+      final scraper = YoutubeExplodeScraper.withFetch(
+          (String id) async => throw Exception('yt fail'));
 
-      final result = await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
+      final result =
+          await YtMusicApi(client: fake).playTrack('x', scraper: scraper);
 
       expect(result.lyrics, isNull);
       expect(result.related, isEmpty);

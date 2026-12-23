@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 
 /// Tema gelap iOS-style "glass" Jaylircy (tanpa blur/BackdropFilter).
 ///
@@ -52,18 +51,23 @@ abstract class AppTheme {
       dividerColor: glassBorder,
       textTheme: const TextTheme(
         displayLarge: TextStyle(color: textOnDark, fontWeight: FontWeight.bold),
-        displayMedium: TextStyle(color: textOnDark, fontWeight: FontWeight.bold),
-        titleLarge: TextStyle(color: textOnDark, fontWeight: FontWeight.w700, fontSize: 18),
-        titleMedium: TextStyle(color: textOnDark, fontWeight: FontWeight.w600, fontSize: 16),
+        displayMedium:
+            TextStyle(color: textOnDark, fontWeight: FontWeight.bold),
+        titleLarge: TextStyle(
+            color: textOnDark, fontWeight: FontWeight.w700, fontSize: 18),
+        titleMedium: TextStyle(
+            color: textOnDark, fontWeight: FontWeight.w600, fontSize: 16),
         bodyLarge: TextStyle(color: textOnDark, fontSize: 16),
         bodyMedium: TextStyle(color: textSecondary, fontSize: 14),
-        labelLarge: TextStyle(color: textOnDark, fontWeight: FontWeight.w600, fontSize: 14),
+        labelLarge: TextStyle(
+            color: textOnDark, fontWeight: FontWeight.w600, fontSize: 14),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: seed,
           foregroundColor: textOnDark,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(pillRadius)),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(pillRadius)),
           elevation: 0,
         ),
       ),
@@ -71,7 +75,8 @@ abstract class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: textOnDark,
           side: const BorderSide(color: glassBorder, width: 1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(pillRadius)),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(pillRadius)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

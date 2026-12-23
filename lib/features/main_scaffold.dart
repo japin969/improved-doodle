@@ -1,25 +1,28 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../services/playback_controller.dart';
 import './home/home_screen.dart';
 import './library/library_screen.dart';
 import './profile/profile_screen.dart';
 import './search/search_screen.dart';
 
-/// Scaffold utama dengan bottom nav 4 tab glass iOS-style dan IndexedStack
-/// (state tiap tab terjaga saat berpindah).
-class MainScaffold extends StatefulWidget {
+/// Scaffold utama: 4 tab (Home/Search/Library/Profile) dengan IndexedStack
+/// dan bottom nav glass iOS-style (tanpa blur).
+class MainScaffold extends ConsumerStatefulWidget {
   const MainScaffold({super.key});
 
   @override
-  State<MainScaffold> createState() => _MainScaffoldState();
+  ConsumerState<MainScaffold> createState() => _MainScaffoldState();
 }
 
-class _MainScaffoldState extends State<MainScaffold> {
+class _MainScaffoldState extends ConsumerState<MainScaffold> {
   int _index = 0;
 
-  static final List<Widget> _screens = <Widget>[
+  static const List<Widget> _screens = <Widget>[
     HomeScreen(),
     SearchScreen(),
     LibraryScreen(),
@@ -36,66 +39,162 @@ class _MainScaffoldState extends State<MainScaffold> {
   static const List<IconData> _icons = <IconData>[
     CupertinoIcons.house_fill,
     CupertinoIcons.search,
-    CupertinoIcons.book,
+    CupertinoIcons.book_fill,
     CupertinoIcons.person_crop_circle_fill,
   ];
 
   @override
   Widget build(BuildContext context) {
+    final playback = ref.watch(playbackStateProvider);
+
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: IndexedStack(
-        index: _index,
-        children: _screens,
+      body: IndexedStack(index: _index, children: _screens),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (playback.currentTitle != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _PlaybackBar(playback: playback),
+                ),
+              _GlassNavBar(
+                index: _index,
+                labels: _labels,
+                icons: _icons,
+                onTap: (int index) {
+                  HapticFeedback.lightImpact();
+                  setState(() => _index = index);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
-      bottomNavigationBar: _bottomNav(),
     );
   }
+}
 
-  Widget _bottomNav() {
+/// Bottom nav glass: solid hex alpha + border tipis + gradient highlight atas.
+class _GlassNavBar extends StatelessWidget {
+  const _GlassNavBar({
+    required this.index,
+    required this.labels,
+    required this.icons,
+    required this.onTap,
+  });
+
+  final int index;
+  final List<String> labels;
+  final List<IconData> icons;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(left: 12, right: 12, bottom: 14, top: 6),
-      decoration: AppTheme.glassDecoration.copyWith(
-        borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xCC0D0D12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1AFFFFFF), width: 1),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0x14FFFFFF), Color(0x00000000)],
+          stops: <double>[0.0, 0.3],
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTheme.pillRadius),
-        child: BottomNavigationBar(
-          currentIndex: _index,
-          onTap: (int index) => setState(() => _index = index),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          items: List.generate(
-            _screens.length,
-            (int i) => BottomNavigationBarItem(
-              icon: Icon(
-                _icons[i],
-                color: _index == i ? AppTheme.seed : AppTheme.textSecondary,
-                size: 22,
+      child: Row(
+        children: List<Widget>.generate(labels.length, (int i) {
+          final active = i == index;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onTap(i),
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      icons[i],
+                      size: 22,
+                      color: active ? AppTheme.seed : const Color(0xFF8A8A99),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      labels[i],
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: active ? AppTheme.seed : const Color(0xFF8A8A99),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              activeIcon: Icon(
-                _icons[i],
-                color: AppTheme.seed,
-                size: 24,
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// Bar tipis glass di atas bottom nav saat ada lagu yang diputar.
+class _PlaybackBar extends StatelessWidget {
+  const _PlaybackBar({required this.playback});
+
+  final PlaybackStateUI playback;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xCC0D0D12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x1AFFFFFF), width: 1),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0x14FFFFFF), Color(0x00000000)],
+          stops: <double>[0.0, 0.3],
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(
+            CupertinoIcons.music_note,
+            color: AppTheme.seed,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              playback.currentTitle ?? 'Memutar',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppTheme.textOnDark,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
-              label: _labels[i],
             ),
           ),
-          selectedItemColor: AppTheme.seed,
-          unselectedItemColor: AppTheme.textSecondary,
-          selectedLabelStyle: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.seed,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 11,
+          Icon(
+            playback.isPlaying
+                ? CupertinoIcons.pause
+                : CupertinoIcons.play_fill,
             color: AppTheme.textSecondary,
+            size: 16,
           ),
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-        ),
+        ],
       ),
     );
   }

@@ -279,7 +279,8 @@ final Map<String, dynamic> searchFixtureAltHatiHati = <String, dynamic>{
                           'musicResponsiveListItemRenderer': <String, dynamic>{
                             'flexColumns': <dynamic>[
                               <String, dynamic>{
-                                'musicResponsiveListItemFlexColumnRenderer': <String, dynamic>{
+                                'musicResponsiveListItemFlexColumnRenderer':
+                                    <String, dynamic>{
                                   'text': <String, dynamic>{
                                     'runs': <dynamic>[
                                       <String, dynamic>{
@@ -295,8 +296,11 @@ final Map<String, dynamic> searchFixtureAltHatiHati = <String, dynamic>{
                                 },
                               },
                               <String, dynamic>{
-                                'musicResponsiveListItemFlexColumnRenderer': <String, dynamic>{
-                                  'text': <String, dynamic>{'simpleText': 'Tulus'},
+                                'musicResponsiveListItemFlexColumnRenderer':
+                                    <String, dynamic>{
+                                  'text': <String, dynamic>{
+                                    'simpleText': 'Tulus'
+                                  },
                                 },
                               },
                             ],
@@ -305,7 +309,8 @@ final Map<String, dynamic> searchFixtureAltHatiHati = <String, dynamic>{
                                 'thumbnail': <String, dynamic>{
                                   'thumbnails': <dynamic>[
                                     <String, dynamic>{
-                                      'url': 'https://i.ytimg.com/ALT_VIDEO.jpg',
+                                      'url':
+                                          'https://i.ytimg.com/ALT_VIDEO.jpg',
                                       'width': 48,
                                       'height': 48,
                                     },

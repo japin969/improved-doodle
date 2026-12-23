@@ -250,7 +250,8 @@ class YtMusicApi {
   /// watch page scraping, tidak bergantung Innertube client version). Kalau
   /// gagal, fallback ke Innertube clients dengan versi baru, satu per satu,
   /// berhenti di pertama yang dapat URL audio langsung.
-  Future<YtPlayResult> playTrack(String videoId, {YoutubeExplodeScraper? scraper}) async {
+  Future<YtPlayResult> playTrack(String videoId,
+      {YoutubeExplodeScraper? scraper}) async {
     final nextBody = <String, dynamic>{
       'context': YtMusicConstants.webRemixContext(),
       'videoId': videoId,
@@ -263,9 +264,9 @@ class YtMusicApi {
 
     // visitorData dari responseContext.next (dikirim ke semua request /player).
     final visitorData = _deep(nextData, const [
-          'responseContext',
-          'visitorData',
-        ]) as String?;
+      'responseContext',
+      'visitorData',
+    ]) as String?;
 
     // Kandidat judul/artis dari `next` queue (digunakan fallback search kalau
     // semua client player gagal).
@@ -278,8 +279,8 @@ class YtMusicApi {
     YoutubeExplodeResult? ytResult;
     try {
       ytResult = await ytScraper.fetchStreamData(videoId).timeout(
-        const Duration(seconds: 20),
-      );
+            const Duration(seconds: 20),
+          );
     } catch (_) {
       ytResult = null;
     }
@@ -396,8 +397,8 @@ class YtMusicApi {
         final altVideoId = _findAltVideoId(sp, videoId, candidateTitle);
         if (altVideoId != null) {
           final ar = await ytScraper.fetchStreamData(altVideoId).timeout(
-            const Duration(seconds: 20),
-          );
+                const Duration(seconds: 20),
+              );
           if (ar != null && ar.streamUrl != null) {
             for (final f in ar.audioFormats) {
               if (seenUrls.add(f.url)) audioFormats.add(f);
@@ -505,7 +506,9 @@ class YtMusicApi {
     final ytThumbs = ytResult?.thumbnails ?? const <YtThumbnail>[];
     final thumbs = ytThumbs.isNotEmpty
         ? ytThumbs
-        : (vdThumbs.isNotEmpty ? vdThumbs : currentTrack?.thumbnails ?? const <YtThumbnail>[]);
+        : (vdThumbs.isNotEmpty
+            ? vdThumbs
+            : currentTrack?.thumbnails ?? const <YtThumbnail>[]);
     final banner = YtMusicParser.pickBestBanner(thumbs);
 
     return YtPlayResult(
@@ -552,8 +555,9 @@ class YtMusicApi {
           ]));
     final firstItem = _asList(queueRenderer?['contents'])?.first;
     final firstItemMap = _asMap(firstItem);
-    final firstVideo =
-        firstItemMap == null ? null : _asMap(firstItemMap['playlistPanelVideoRenderer']);
+    final firstVideo = firstItemMap == null
+        ? null
+        : _asMap(firstItemMap['playlistPanelVideoRenderer']);
     if (firstVideo == null) return <String, String?>{};
     return <String, String?>{
       'title': YtMusicParser.getText(firstVideo['title']),

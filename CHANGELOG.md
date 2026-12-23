@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.0.0+27] — 2026-12-23
+### Added
+- Fase 9 UI iOS glass (dark, tanpa blur/backdropfilter/opacity di list):
+  `AppTheme` tokens (bg 0xFF0D0D12, surface 0xFF1A1A24, seed 0xFF7C3AED,
+  accent2 0xFF22D3EE, glass alpha/border/gradient, radius/type scale).
+- `MainScaffold`: 4 tab glass bottom nav (Home/Search/Library/Profile,
+  CupertinoIcons) + IndexedStack + thin glass playback bar.
+- Home live: `HomeNotifier`/`homeProvider` (`getHome()` + `browsePage`
+  continuation append), per-shelf infinite scroll (near-end listener +
+  `_loadingMore` guard), pull-to-refresh, 2–3 skeleton shimmer, error/retry,
+  empty; tap track → playbackController.playTrack → AudioChannel queue/play +
+  glass snackbar; non-videoId → "Detail ... coming soon".
+- Search live: `SearchNotifier`/`searchProvider` (400ms debounce, filter chips
+  All/Songs/Albums/Artists/Playlists, topResult card, shelves/items, infinite
+  scroll continuation, footer skeleton, error/retry, suggestions/empty),
+  CupertinoSearchTextField, HD Deezer cover preference (thumbnail > YT).
+- `PlaybackController` minimal: lazy AudioChannel stream subscription,
+  `playbackStateProvider` Riverpod 2.5 state-value fix, h:mm:ss/m:ss parse.
+- Profile clean (debug buttons removed): DeviceInfo card (model/manufacturer,
+  Android/SDK, RAM, storage free/total), App card (Jaylircy, APP_VERSION,
+  Standard/Lite), no-login card, safe error fallback. Library placeholder glass.
+- 3 offline widget tests: MainScaffold 4 tabs + clean Profile (fake home API,
+  overridden DeviceInfo/PerformanceConfig), HomeScreen shelf/item offline,
+  SearchScreen filters + empty state.
+
+### Fixed
+- `playTrack` resilience: primary youtube_explode + all Innertube fail → max 1
+  search fallback (`searchPage("$title $artist", filter: 'songs')`) → alt
+  videoId (not original, fuzzy) → `YoutubeExplodeScraper.fetchStreamData(alt)`;
+  sets streamUrl/audioFormats/videoId and `successfulSource =
+  youtube_explode_search_fallback`; all fail → null/null. Max 1 fallback search
+  attempt, no loop. 2 unit tests (search alt success; all fail incl search).
+- `playbackStateProvider`: Riverpod 2.5 `StateNotifierProvider` returns state
+  directly (removed incorrect `.state`).
+- `PlaybackController`: lazy audio stream subscription (no channel listen before
+  first play), parse "h:mm:ss"/"m:ss".
+- Analyze clean (0 errors/warnings/infos); fixed invalid Cupertino icon,
+  Directionality in widget tests, skeleton overflow.
+
+### Tests
+- `flutter test`: +133 passed, ~26 skipped (tag `live`), 0 failed.
+  playTrack fallback 2 tests + 3 widget tests offline.
+- Local release APK build SUCCESS (~50.1 MB, obfuscated, JDK 17).
+
 ## [1.0.0+26] — 2026-12-22
 ### Docs
 - Update STATUS.md + CHANGELOG: patch playTrack strategi scrape (build 1.0.0+26 docs-only,

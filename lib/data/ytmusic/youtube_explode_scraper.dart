@@ -31,19 +31,18 @@ class YoutubeExplodeScraper {
   late final Future<List<YtAudioFormat>> Function(String videoId)
       _fetchFormats; // diinisialisasi di konstruktor
 
-  YoutubeExplodeScraper({YoutubeExplode? yt})
-      : _yt = yt ?? YoutubeExplode() {
+  YoutubeExplodeScraper({YoutubeExplode? yt}) : _yt = yt ?? YoutubeExplode() {
     _fetchFormats = (id) async =>
         (await _yt!.videos.streams.getManifest(id)).audioOnly.map((s) {
-              return YtAudioFormat(
-                itag: s.tag,
-                mimeType: 'audio/${s.container.name}',
-                bitrate: s.bitrate.bitsPerSecond,
-                audioQuality: s.qualityLabel,
-                contentLength: s.size.totalBytes,
-                url: s.url.toString(),
-              );
-            }).toList();
+          return YtAudioFormat(
+            itag: s.tag,
+            mimeType: 'audio/${s.container.name}',
+            bitrate: s.bitrate.bitsPerSecond,
+            audioQuality: s.qualityLabel,
+            contentLength: s.size.totalBytes,
+            url: s.url.toString(),
+          );
+        }).toList();
   }
 
   /// Untuk testing: injeksi fungsi fetch (mengembalikan List<YtAudioFormat>,

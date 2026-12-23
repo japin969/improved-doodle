@@ -13,20 +13,20 @@ class LibraryScreen extends StatelessWidget {
       backgroundColor: AppTheme.background,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
+          const SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Library',
+                  Text('Library',
                       style: TextStyle(
                           color: AppTheme.textOnDark,
                           fontWeight: FontWeight.bold,
                           fontSize: 24)),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text('Koleksi pribadi Anda',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppTheme.textSecondary, fontSize: 13)),
                 ],
               ),
@@ -75,15 +75,19 @@ class LibraryScreen extends StatelessWidget {
   }
 }
 
+@immutable
 class _LibItem {
+  const _LibItem(this.icon, this.title, this.subtitle);
+
   final IconData icon;
   final String title;
   final String subtitle;
-  _LibItem(this.icon, this.title, this.subtitle);
 }
 
-final List<_LibItem> _items = <_LibItem>[
-  _LibItem(CupertinoIcons.download_circle, 'Downloads', 'Tersedia di update berikutnya'),
+const List<_LibItem> _items = <_LibItem>[
+  _LibItem(CupertinoIcons.download_circle, 'Downloads',
+      'Tersedia di update berikutnya'),
   _LibItem(CupertinoIcons.book, 'Playlists', 'Tersedia di update berikutnya'),
-  _LibItem(CupertinoIcons.clock, 'Recently Played', 'Tersedia di update berikutnya'),
+  _LibItem(
+      CupertinoIcons.clock, 'Recently Played', 'Tersedia di update berikutnya'),
 ];
