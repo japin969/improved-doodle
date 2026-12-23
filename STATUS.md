@@ -1,22 +1,38 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 9.5 — DONE
+Fase 9.6 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+29; local release APK 49.8 MB, obfuscated
+- Status: SUCCESS (code build 1.0.0+30; local release APK ~50 MB, obfuscated
   + split-debug-info, Flutter 3.24.5, JDK 17; Kotlin storage path fix included)
-- Local release APK: build/app/outputs/flutter-apk/app-release.apk (~49.8 MB)
+- Local release APK: build/app/outputs/flutter-apk/app-release.apk (~50 MB)
   — SUCCESS.
 - GitHub Actions: ci.yml (analyze+test) + build.yml (release APK + GitHub
-  Release v1.0.0+29) on push to main; release v1.0.0+29 after Actions green.
-- Last Test Report: `flutter test` +140 passed, ~26 skipped (tag `live`),
+  Release v1.0.0+30) on push to main; release v1.0.0+30 after Actions green.
+- Last Test Report: `flutter test` +142 passed, ~26 skipped (tag `live`),
   0 failed; `flutter analyze` — no issues (0 errors/warnings/infos).
 - Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer (setelah verifikasi
-  audio + UI 9.5 di HP).
+  audio + UI 9.6 di HP).
+
+## Fase 9.6 Summary
+- Multi-source Home feed: YTMusic + ADMUSIFY (trending/pop/galau/dangdut/akustik) + SoundCloud Trending + 5 curated searches → minimal 8–12 shelf beragam, playable-first, dedupe by videoId/sourceId/title|subtitle, cache TTL 10 menit + pull-to-refresh.
+- ADMUSIFY integration: `/api/search`, `/api/section?key=`, `/api/stream` (hanya play jika `full==true && urls` tidak kosong), `/api/lyrics`; model Song/Album/Artist/Section/StreamResult/LyricsResult; client Dio dengan timeout 12–25s + retry 1x.
+- SoundCloud integration: scrape `client_id` dari asset JS (cache 30 menit, coba max 5 script), `/search/tracks`, `/resolve`, `/charts` trending, HLS stream via `media.transcodings` filter `protocol==hls` pilih `aac_160k` → ExoPlayer HLS (media3-exoplayer-hls:1.5.1).
+- Spotify Web metadata: embed detail (track/album/playlist/artist via `__NEXT_DATA__`), desktop search (Pathfinder API + accessToken scrape, retry 429/5xx), previewUrl hanya metadata — DILARANG diputar.
+- YtTrack extended: optional fields `source`, `sourceId`, `sourceUrl`, `albumName`, `year`, `previewUrl`, `genre` (backward compatible, toJson hanya sertakan non-null).
+- MultiSourcePlaybackResolver: chain videoId (YTMusic) → admusify_full → soundcloud_hls → playlist/browse resolve → fallback chain YTMusic search → ADMUSIFY search (full) → SoundCloud search (HLS); GUARD KERAS preview tidak pernah diputar.
+- LyricsRepository: chain YTMusic → ADMUSIFY → lrclib fallback.
+- PlaybackController: refactor pakai resolver, state `currentSource` untuk debug, playYtTrack/playUnifiedTrack/playTopResult wrapper.
+- HomeScreen: pakai HomeRepository, multi-source feed, refresh/loadMore, skeleton shimmer, glass snackbar.
+- SearchScreen: CupertinoSearchTextField, filter chips, vertical tile 52, infinite scroll, resolver playability semua item.
+- ProfileScreen: Apple ID header, inset grouped iOS Settings (icon badge 32x32, label 15, value 14 #8E8E93, divider indent 56), storage format GB/MB benar.
+- LibraryScreen: inset cards Downloads/Playlists/Recently Played.
+- MainScaffold: floating glass dock pill (radius 32, active highlight 0x1F8B5CF6 200ms), mini player bar (artwork 36, title 13, source label, play/pause/spinner).
+- Android: media3-exoplayer-hls:1.5.1 ditambah, proguard keep androidx.media3.**.
 
 ## Fase 9 Summary
-- Theme dark glass iOS: bg 0xFF0D0D12, surface 0xFF1A1A24, seed 0xFF7C3AED,
+- Theme dark glass iOS: bg 0xFF08080C, surface 0xFF14141B, seed 0xFF7C3AED,
   accent2 0xFF22D3EE; glass alpha/border/gradient, radius/type tokens; NO
   BackdropFilter/ImageFiltered/blur/Opacity in list.
 - `MainScaffold`: 4 tab glass bottom nav (Home/Search/Library/Profile,
@@ -98,3 +114,5 @@ Fase 9.5 — DONE
   4 test baru, 13 play test pass. CI #50849787251 + Build APK #50849787049 SUKSES +
   release v1.0.0+23. Audio verifikasi HP via tombol debug (fJ9rUzIMcZQ / dQw4w9WgXcQ)
   — tunggu laporan user. Docs rebuild 1.0.0+24 (STATUS/CHANGELOG, APK sama).
+- Build 1.0.0+29 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+29. Fase 9: UI iOS glass (dark, tanpa blur/backdropfilter/opacity di list) + Home/Search live + PlaybackController minimal + playTrack resilience + Profile clean + Library placeholder + 3 widget tests offline. 140 tests pass.
+- Build 1.0.0+30 SUKSES run 1: analyze + test (live auto-skip) + release v1.0.0+30. Fase 9.6: Multi-source Home (ADMUSIFY/SoundCloud/Spotify meta) + full-track resolver + total iOS UI overhaul (Apple Music / Auralys aesthetic). 142 tests pass.

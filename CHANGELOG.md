@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.0.0+30] — 2026-12-23
+### Added
+- Fase 9.6 multi-source Home feed: YTMusic + ADMUSIFY (trending/pop/galau/dangdut/akustik) + SoundCloud Trending + 5 curated searches → minimal 8–12 shelf beragam, playable-first, dedupe by videoId/sourceId/title|subtitle, cache TTL 10 menit + pull-to-refresh.
+- ADMUSIFY integration: `/api/search`, `/api/section?key=`, `/api/stream` (hanya play jika `full==true && urls` tidak kosong), `/api/lyrics`; model Song/Album/Artist/Section/StreamResult/LyricsResult; client Dio dengan timeout 12–25s + retry 1x.
+- SoundCloud integration: scrape `client_id` dari asset JS (cache 30 menit, coba max 5 script), `/search/tracks`, `/resolve`, `/charts` trending, HLS stream via `media.transcodings` filter `protocol==hls` pilih `aac_160k` → ExoPlayer HLS (media3-exoplayer-hls:1.5.1).
+- Spotify Web metadata: embed detail (track/album/playlist/artist via `__NEXT_DATA__`), desktop search (Pathfinder API + accessToken scrape, retry 429/5xx), previewUrl hanya metadata — DILARANG diputar.
+- YtTrack extended: optional fields `source`, `sourceId`, `sourceUrl`, `albumName`, `year`, `previewUrl`, `genre` (backward compatible, toJson hanya sertakan non-null).
+- MultiSourcePlaybackResolver: chain videoId (YTMusic) → admusify_full → soundcloud_hls → playlist/browse resolve → fallback chain YTMusic search → ADMUSIFY search (full) → SoundCloud search (HLS); GUARD KERAS preview tidak pernah diputar.
+- LyricsRepository: chain YTMusic → ADMUSIFY → lrclib fallback.
+- PlaybackController: refactor pakai resolver, state `currentSource` untuk debug, playYtTrack/playUnifiedTrack/playTopResult wrapper.
+- HomeScreen: pakai HomeRepository, multi-source feed, refresh/loadMore, skeleton shimmer, glass snackbar.
+- SearchScreen: CupertinoSearchTextField, filter chips, vertical tile 52, infinite scroll, resolver playability semua item.
+- ProfileScreen: Apple ID header, inset grouped iOS Settings (icon badge 32x32, label 15, value 14 #8E8E93, divider indent 56), storage format GB/MB benar.
+- LibraryScreen: inset cards Downloads/Playlists/Recently Played.
+- MainScaffold: floating glass dock pill (radius 32, active highlight 0x1F8B5CF6 200ms), mini player bar (artwork 36, title 13, source label, play/pause/spinner).
+- Android: media3-exoplayer-hls:1.5.1 ditambah, proguard keep androidx.media3.**.
+
+### Fixed
+- Home feed tidak lagi 2 sparse shelves; rich 8–12 playable-first feed multi-source.
+- Semua kartu Home/Search playable via resolver (mix/playlist/album/artist/ADMUSIFY/SoundCloud); loading toast + mini-bar spinner + haptic/scale feedback; no silent taps.
+- Preview 30 detik (Deezer/iTunes/Spotify/ADMUSIFY) DILARANG diputar — hanya disimpan sebagai metadata; resolver menolak URL preview dengan guard keras.
+- Profile storage unit bug (KB/KB) fixed; Home text clipping (width 148/ellipsis); mini bar controls wired ke togglePlayback.
+- Analyze clean (0 issues); 142 tests pass (6 controller + 3 widget + updated tests); local release APK +30 SUCCESS (~50 MB, JDK 17).
+
+### Tests
+- `flutter test`: +142 passed, ~26 skipped (tag `live`), 0 failed.
+- Local release APK build SUCCESS (~50 MB, obfuscated, JDK 17/Flutter 3.24.5).
+
 ## [1.0.0+29] — 2026-12-23
 ### Added
 - Fase 9.5 playability resolver `PlaybackController.playFromTrackOrItem`:
