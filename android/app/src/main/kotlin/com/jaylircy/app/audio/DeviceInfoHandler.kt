@@ -28,15 +28,34 @@ class DeviceInfoHandler(
         }
     }
 
+    private fun storageStats(): Pair<Long, Long> {
+        val paths = listOf(
+            Environment.getExternalStorageDirectory()?.path,
+            Environment.getDataDirectory().path,
+        ).filter { !it.isNullOrEmpty() }
+        var bestTotal = 0L
+        var bestFree = 0L
+        for (path in paths) {
+            val stat = StatFs(path)
+            val total = stat.totalBytes
+            val free = stat.availableBytes
+            if (total > bestTotal) {
+                bestTotal = total
+                bestFree = free
+            }
+        }
+        return bestTotal to bestFree
+    }
+
     private fun collectInfo(): Map<String, Any> {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)
         val ramMb = (memInfo.totalMem / (1024 * 1024)).toInt()
 
-        val stat = StatFs(Environment.getExternalStorageDirectory().path)
-        val totalMb = (stat.totalBytes / (1024 * 1024)).toInt()
-        val freeMb = (stat.availableBytes / (1024 * 1024)).toInt()
+        val (totalBytes, freeBytes) = storageStats()
+        val totalMb = (totalBytes / (1024 * 1024)).toInt()
+        val freeMb = (freeBytes / (1024 * 1024)).toInt()
 
         return mapOf(
             "model" to Build.MODEL,

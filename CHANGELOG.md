@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.0.0+29] — 2026-12-23
+### Added
+- Fase 9.5 playability resolver `PlaybackController.playFromTrackOrItem`:
+  videoId → playTrack; playlistId/browseId (VL/MPREb_/PL/RD/OL) →
+  getPlaylistOrAlbum; browseId UC → getArtist (prefers Top Songs) → first
+  track; fallback searchPage(title+artist, songs). First track plays
+  immediately (setQueue 1 + play), then preloads up to 5 extras and extends
+  queue (max 6, best-effort). Wrappers playYtTrack/playUnifiedTrack/
+  playTopResult + togglePlayback; injectable API/audio/stream for tests.
+  6 unit tests (videoId, playlist multi-queue, UC artist, resolve fail,
+  no-stream, toggle).
+- Home rich feed: parallel getHome + getCharts + curated searches (Lagu
+  Populer Indonesia 2025, Hits Internasional, Lo-fi Chill; conditional Coffee
+  House/Tulus), dedupe by title/item key, playable-first, 5–8 shelf, min 5;
+  per-shelf infinite scroll + pull-to-refresh.
+- Premium iOS overhaul: ambient radial gradient background (no blur), surfaces
+  #14141B/#171720/#1B1B24, no thick card borders, iOS type (34/21/14/12),
+  floating glass dock (square_stack_3d_up_fill, active 0x1F8B5CF6 highlight,
+  200ms), mini player bar (36 artwork, play/pause, spinner), Home cards 148
+  with fixed 148 text width/ellipsis, press scale 0.96 + haptic, type badge,
+  dark skeleton, Search vertical 52 tiles, premium chips/cards, Profile iOS
+  inset grouped (Apple ID header, colored 32 icon badges, indent-56 dividers),
+  Library inset cards, shared PressableScale.
+- Profile storage fix: Kotlin DeviceInfoHandler picks larger of external/data
+  StatFs and returns MB; Dart formats MB → GB/MB (54900 MB → 54.9 GB).
+
+### Fixed
+- All Home/Search cards playable via resolver (mix/playlist/album/artist);
+  loading toast + mini-bar spinner + haptic/scale feedback; no silent taps.
+- Home no longer 2 sparse shelves; rich 5–8 playable-first feed.
+- Profile storage unit bug (KB/KB) fixed; Home text clipping (width 148/
+  ellipsis); mini bar controls wired to togglePlayback.
+- Analyze clean (0 issues); 140 tests pass (6 controller + 1 profile + updated
+  widget tests); local release APK +29 SUCCESS (~49.8 MB, JDK 17).
+
+### Tests
+- `flutter test`: +140 passed, ~26 skipped (tag `live`), 0 failed.
+- Local release APK build SUCCESS (49.8 MB, obfuscated, JDK 17/Flutter 3.24.5).
+
 ## [1.0.0+28] — 2026-12-23
 ### Docs
 - Rebuild dokumen STATUS.md + CHANGELOG (Fase 9 DONE, Next Phase Fase 10) dan

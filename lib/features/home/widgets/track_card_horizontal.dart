@@ -1,13 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/yt_track.dart';
 
-/// Kartu item track untuk shelf horizontal Home.
+/// Kartu artwork Home (148 square + judul 1 baris + subtitle 2 baris).
 ///
-/// Ukuran cover 140 (lebar kartu 150) + judul 1 baris + subtitle 2 baris,
-/// supaya shelf tetap nyaman dibaca di layar 3 GB RAM.
+/// Lebar teks dibatasi 148 agar tidak terpotong di tepi kanan (mis.
+/// "DI CARI ONTY ONT..."), dengan ellipsis. Tanpa border kotak; shadow
+/// halus blur ≤ 12. Press scale 0.96 + haptic via [PressableScale].
 class TrackCardHorizontal extends StatelessWidget {
   const TrackCardHorizontal({
     super.key,
@@ -34,70 +37,99 @@ class TrackCardHorizontal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = _thumbnail;
-    return GestureDetector(
+    final playable = track.hasVideoId;
+    return PressableScale(
       onTap: onTap,
       child: RepaintBoundary(
         child: Container(
-          width: 150,
-          margin: const EdgeInsets.only(left: 16, right: 6, bottom: 10),
+          width: 152,
+          margin: const EdgeInsets.only(right: 14, bottom: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppTheme.albumRadius),
-                child: url.isEmpty
-                    ? Container(
-                        width: 140,
-                        height: 140,
-                        color: AppTheme.surfaceElevated,
+            children: <Widget>[
+              SizedBox(
+                width: 148,
+                child: Stack(
+                  children: <Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppTheme.albumRadius),
+                      child: url.isEmpty
+                          ? Container(
+                              width: 148,
+                              height: 148,
+                              color: AppTheme.surfaceElevated,
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                CupertinoIcons.music_note,
+                                color: AppTheme.textMuted,
+                                size: 34,
+                              ),
+                            )
+                          : CachedNetworkImage(
+                              imageUrl: url,
+                              width: 148,
+                              height: 148,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 320,
+                              maxWidthDiskCache: 320,
+                              fadeInDuration: const Duration(milliseconds: 120),
+                              errorWidget: (_, __, ___) => Container(
+                                width: 148,
+                                height: 148,
+                                color: AppTheme.surfaceElevated,
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  CupertinoIcons.music_note,
+                                  color: AppTheme.textMuted,
+                                  size: 34,
+                                ),
+                              ),
+                            ),
+                    ),
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Container(
+                        width: 24,
+                        height: 24,
                         alignment: Alignment.center,
-                        child: const Icon(
-                          CupertinoIcons.music_note,
-                          color: AppTheme.textMuted,
-                          size: 34,
+                        decoration: BoxDecoration(
+                          color: playable
+                              ? const Color(0xCC7C3AED)
+                              : const Color(0x99000000),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                      )
-                    : CachedNetworkImage(
-                        imageUrl: url,
-                        width: 140,
-                        height: 140,
-                        fit: BoxFit.cover,
-                        memCacheWidth: 320,
-                        maxWidthDiskCache: 320,
-                        fadeInDuration: const Duration(milliseconds: 120),
-                        errorWidget: (_, __, ___) => Container(
-                          width: 140,
-                          height: 140,
-                          color: AppTheme.surfaceElevated,
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            CupertinoIcons.music_note,
-                            color: AppTheme.textMuted,
-                            size: 34,
-                          ),
+                        child: Icon(
+                          playable
+                              ? CupertinoIcons.play_fill
+                              : CupertinoIcons.music_note,
+                          color: Colors.white,
+                          size: 13,
                         ),
                       ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
-              Text(
-                track.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.textOnDark,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+              SizedBox(
+                width: 148,
+                child: Text(
+                  track.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.cardTitle.copyWith(fontSize: 14),
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                track.subtitle.isEmpty ? '-' : track.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 11,
+              SizedBox(
+                width: 148,
+                child: Text(
+                  track.subtitle.isEmpty ? '-' : track.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.subtitle.copyWith(fontSize: 12),
                 ),
               ),
             ],

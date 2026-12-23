@@ -5,7 +5,7 @@ import '../../../data/models/yt_section.dart';
 import '../../../data/models/yt_track.dart';
 import 'track_card_horizontal.dart';
 
-/// Judul shelf, rata kiri.
+/// Judul shelf gaya Apple Music (21 bold, tracking -0.3).
 class HomeShelfTitle extends StatelessWidget {
   const HomeShelfTitle({super.key, required this.title});
 
@@ -14,24 +14,16 @@ class HomeShelfTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppTheme.textOnDark,
-          fontWeight: FontWeight.w700,
-          fontSize: 18,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 24, 8, 6),
+      child: Text(title, style: AppTheme.sectionTitle),
     );
   }
 }
 
-/// Satu shelf horizontal + infinite scroll per shelf.
+/// Shelf horizontal + infinite scroll (saat ujung, auto-load continuation).
 ///
-/// ScrollController milik shelf; saat dekat ujung (maxScroll - 240) memanggil
-/// [onLoadMore] satu kali per kunjungan sampai ujung dilalui lagi. Tidak ada
-/// tombol "See all"/"Load more".
+/// ScrollController per shelf; dekat ujung (maxScroll - 240) memanggil
+/// [onLoadMore] sekali per kunjungan. Tidak ada tombol See all/Load more.
 class HomeShelf extends StatefulWidget {
   const HomeShelf({
     super.key,
@@ -81,15 +73,15 @@ class _HomeShelfState extends State<HomeShelf> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         HomeShelfTitle(title: widget.section.title),
         SizedBox(
-          height: 210,
+          height: 224,
           child: ListView.builder(
             controller: _controller,
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: widget.section.items.length,
             itemBuilder: (context, index) {
               final track = widget.section.items[index];

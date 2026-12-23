@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/ambient_background.dart';
 import '../../data/models/unified_search_page.dart';
 import '../../data/models/unified_search_shelf.dart';
 import '../../data/models/unified_track.dart';
 import '../../data/models/yt_top_result.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../services/playback_controller.dart';
-import '../home/widgets/home_shelf.dart';
 import 'widgets/filter_chips.dart';
 import 'widgets/search_track_tile.dart';
 import 'widgets/top_result_card.dart';
@@ -206,8 +206,9 @@ final searchProvider =
   (ref) => SearchNotifier(ref.read(searchRepositoryProvider)),
 );
 
-/// Layar Search: CupertinoSearchTextField, filter chips, hasil terpadu,
-/// infinite scroll vertical, skeleton shimmer, empty/error glass.
+/// Layar Search premium: CupertinoSearchTextField, filter chips, hasil
+/// vertical (tile 52), infinite scroll, resolver playability untuk semua
+/// item (termasuk album/artist/playlist tanpa videoId), skeleton/empty/error.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -254,40 +255,45 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _play(UnifiedTrack track) {
-    if (!track.hasVideoId) {
-      _showGlassSnack('Detail "${track.title}" coming soon');
-      return;
-    }
+    _showGlassSnack('Memuat lagu...');
     ref
         .read(playbackControllerProvider.notifier)
-        .playTrack(
-          videoId: track.videoId!,
-          title: track.title,
-          artist: track.artist,
-          thumbnail: track.thumbnail,
-        )
+        .playUnifiedTrack(track)
         .then((bool ok) {
-      if (!ok && mounted) _showGlassSnack('Gagal memutar lagu');
+      if (!ok && mounted) {
+        _showGlassSnack('Gagal memuat lagu dari mix/playlist ini');
+      }
     });
   }
 
   void _playTopResult(YtTopResult result) {
-    final videoId = result.videoId;
-    if (videoId == null || videoId.isEmpty) {
-      _showGlassSnack('Detail "${result.title}" coming soon');
-      return;
-    }
+    _showGlassSnack('Memuat lagu...');
     ref
         .read(playbackControllerProvider.notifier)
-        .playTrack(
-          videoId: videoId,
-          title: result.title,
-          artist: result.subtitle,
-          thumbnail: result.banner,
-        )
+        .playTopResult(result)
         .then((bool ok) {
-      if (!ok && mounted) _showGlassSnack('Gagal memutar lagu');
+      if (!ok && mounted) {
+        _showGlassSnack('Gagal memuat lagu dari mix/playlist ini');
+      }
     });
+  }
+
+  List<UnifiedTrack> _flattenTracks(UnifiedSearchPage page) {
+    final seen = <String>{};
+    final result = <UnifiedTrack>[];
+    final tracks = <UnifiedTrack>[
+      ...page.items,
+      ...page.shelves.expand((shelf) => shelf.items),
+    ];
+    for (final track in tracks) {
+      final key = track.videoId ??
+          track.playlistId ??
+          track.browseId ??
+          '${track.title}|${track.artist}';
+      if (key.isEmpty || !seen.add(key)) continue;
+      result.add(track);
+    }
+    return result;
   }
 
   void _showGlassSnack(String message) {
@@ -323,24 +329,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _header() {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            'Search',
-            style: TextStyle(
-              color: AppTheme.textOnDark,
-              fontWeight: FontWeight.bold,
-              fontSize: 28,
-            ),
-          ),
-          SizedBox(height: 4),
+          Text('Search', style: AppTheme.largeTitle),
+          SizedBox(height: 6),
           Text(
             'Cari lagu, artis, album, dan playlist',
             style: TextStyle(
               color: AppTheme.textSecondary,
               fontSize: 13,
+              height: 1.3,
             ),
           ),
         ],
@@ -350,21 +350,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _searchField() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: CupertinoSearchTextField(
-        controller: _controller,
-        placeholder: 'Cari lagu, artis, album...',
-        style: const TextStyle(color: AppTheme.textOnDark),
-        placeholderStyle: const TextStyle(color: AppTheme.textMuted),
-        prefixIcon: const Icon(
-          CupertinoIcons.search,
-          color: AppTheme.textSecondary,
-          size: 20,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1A1A22),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
         ),
-        onChanged: (String value) {
-          ref.read(searchProvider.notifier).setQuery(value);
-        },
-        backgroundColor: AppTheme.surface,
+        child: CupertinoSearchTextField(
+          controller: _controller,
+          placeholder: 'Cari lagu, artis, album...',
+          style: const TextStyle(color: AppTheme.textOnDark),
+          placeholderStyle: const TextStyle(color: AppTheme.textMuted),
+          prefixIcon: const Icon(
+            CupertinoIcons.search,
+            color: AppTheme.textSecondary,
+            size: 20,
+          ),
+          onChanged: (String value) {
+            ref.read(searchProvider.notifier).setQuery(value);
+          },
+          backgroundColor: Colors.transparent,
+        ),
       ),
     );
   }
@@ -377,7 +383,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration,
+            decoration: AppTheme.groupDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -399,15 +405,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const Text(
                   'Coba lagi atau periksa koneksi.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 CupertinoButton(
                   onPressed: () => ref.read(searchProvider.notifier).retry(),
-                  color: AppTheme.seed,
+                  color: AppTheme.accentPurple,
                   child: const Text('Coba lagi'),
                 ),
               ],
@@ -426,7 +429,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration,
+            decoration: AppTheme.groupDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -468,21 +471,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Text(
-                'Suggestions',
-                style: TextStyle(
-                  color: AppTheme.textOnDark,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                ),
-              ),
+              const Text('Suggestions', style: AppTheme.sectionTitle),
               const SizedBox(height: 8),
               const Text(
                 'Cari lagu atau tempel link Spotify',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 13,
-                ),
+                style: AppTheme.subtitle,
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -500,12 +493,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         horizontal: 12,
                         vertical: 8,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.pillRadius,
-                        ),
-                        border: Border.all(color: AppTheme.glassBorder),
+                      decoration: const BoxDecoration(
+                        color: AppTheme.chipSurface,
+                        borderRadius: BorderRadius.all(Radius.circular(999)),
                       ),
                       child: Text(
                         suggestion,
@@ -546,7 +536,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     final page = state.page;
-    if (page == null || (page.shelves.isEmpty && page.items.isEmpty)) {
+    if (page == null) {
+      return <Widget>[_emptySliver(state.query)];
+    }
+
+    final tracks = _flattenTracks(page);
+    if (tracks.isEmpty && page.topResult == null) {
       return <Widget>[_emptySliver(state.query)];
     }
 
@@ -557,58 +552,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         SliverToBoxAdapter(
           child: TopResultCard(
             result: topResult,
-            onPlay: () => _playTopResult(topResult),
-            onInfo: () =>
-                _showGlassSnack('Detail "${topResult.title}" coming soon'),
+            onTap: () => _playTopResult(topResult),
           ),
         ),
       );
     }
 
-    if (page.shelves.isNotEmpty) {
-      for (final shelf in page.shelves) {
-        if (shelf.items.isEmpty) continue;
-        widgets.add(
-          SliverToBoxAdapter(
-            child: HomeShelfTitle(title: shelf.category),
-          ),
-        );
-        widgets.add(
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 210,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.only(right: 16),
-                itemCount: shelf.items.length,
-                itemBuilder: (context, index) {
-                  final track = shelf.items[index];
-                  return SearchTrackTile(
-                    track: track,
-                    onTap: () => _play(track),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-        widgets.add(
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
-        );
-      }
-    } else if (page.items.isNotEmpty) {
+    if (tracks.isNotEmpty) {
       widgets.add(
         SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, index) {
-              final track = page.items[index];
+              final track = tracks[index];
               return SearchListTile(
                 track: track,
                 onTap: () => _play(track),
               );
             },
-            childCount: page.items.length,
+            childCount: tracks.length,
           ),
         ),
       );
@@ -628,7 +589,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: Center(
               child: CupertinoButton(
                 onPressed: () => ref.read(searchProvider.notifier).retry(),
-                color: AppTheme.seed,
+                color: AppTheme.accentPurple,
                 child: const Text('Coba lagi'),
               ),
             ),
@@ -646,19 +607,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: CustomScrollView(
-        controller: _scrollController,
-        slivers: <Widget>[
-          SliverToBoxAdapter(child: _header()),
-          SliverToBoxAdapter(child: _searchField()),
-          SliverToBoxAdapter(
-            child: FilterChipsRow(
-              filters: kSearchFilterLabels,
-              selected: _labelForFilter(state.filter),
-              onSelected: _onFilterLabel,
-            ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          const AmbientBackground(),
+          CustomScrollView(
+            controller: _scrollController,
+            slivers: <Widget>[
+              SliverToBoxAdapter(child: _header()),
+              SliverToBoxAdapter(child: _searchField()),
+              SliverToBoxAdapter(
+                child: FilterChipsRow(
+                  filters: kSearchFilterLabels,
+                  selected: _labelForFilter(state.filter),
+                  onSelected: _onFilterLabel,
+                ),
+              ),
+              ..._buildSlivers(state),
+            ],
           ),
-          ..._buildSlivers(state),
         ],
       ),
     );

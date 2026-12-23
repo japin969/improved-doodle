@@ -1,14 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/unified_track.dart';
 
-/// Kartu item track hasil search (shelf horizontal).
-///
-/// Memakai cover HD dari Deezer enrichment (`track.thumbnail`) bila ada,
-/// fallback thumbnail YTMusic. Item tanpa videoId (album/artist/playlist)
-/// tetap ditampilkan dengan label "Detail".
+/// Kartu horizontal hasil search (premium, tanpa border kotak).
 class SearchTrackTile extends StatelessWidget {
   const SearchTrackTile({
     super.key,
@@ -49,111 +47,81 @@ class SearchTrackTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = _thumbnail;
-    final hasVideo = track.hasVideoId;
-    return GestureDetector(
+    return PressableScale(
       onTap: onTap,
       child: RepaintBoundary(
         child: Container(
-          width: 150,
-          margin: const EdgeInsets.only(left: 16, right: 6, bottom: 10),
-          child: Column(
+          width: 152,
+          margin: const EdgeInsets.only(right: 14, bottom: 8),
+          padding: const EdgeInsets.all(8),
+          decoration: AppTheme.cardDecoration,
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderRadius.circular(AppTheme.albumRadius),
+                borderRadius: BorderRadius.circular(AppTheme.smallRadius),
                 child: url.isEmpty
                     ? Container(
-                        width: 140,
-                        height: 140,
+                        width: 112,
+                        height: 112,
                         color: AppTheme.surfaceElevated,
                         alignment: Alignment.center,
                         child: const Icon(
                           CupertinoIcons.music_note,
                           color: AppTheme.textMuted,
-                          size: 34,
+                          size: 30,
                         ),
                       )
                     : CachedNetworkImage(
                         imageUrl: url,
-                        width: 140,
-                        height: 140,
+                        width: 112,
+                        height: 112,
                         fit: BoxFit.cover,
-                        memCacheWidth: 320,
-                        maxWidthDiskCache: 320,
-                        fadeInDuration: const Duration(milliseconds: 120),
+                        memCacheWidth: 240,
+                        maxWidthDiskCache: 240,
                         errorWidget: (_, __, ___) => Container(
-                          width: 140,
-                          height: 140,
+                          width: 112,
+                          height: 112,
                           color: AppTheme.surfaceElevated,
                           alignment: Alignment.center,
                           child: const Icon(
                             CupertinoIcons.music_note,
                             color: AppTheme.textMuted,
-                            size: 34,
+                            size: 30,
                           ),
                         ),
                       ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                track.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.textOnDark,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                track.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: <Widget>[
-                  if (_meta.isNotEmpty)
-                    Expanded(
-                      child: Text(
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      track.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.cardTitle.copyWith(fontSize: 14),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      track.artist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.subtitle.copyWith(fontSize: 12),
+                    ),
+                    if (_meta.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
                         _meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 10,
-                        ),
+                        style: AppTheme.small,
                       ),
-                    ),
-                  if (!hasVideo)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceElevated,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppTheme.glassBorder,
-                          width: 1,
-                        ),
-                      ),
-                      child: const Text(
-                        'Detail',
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 9,
-                        ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -163,7 +131,8 @@ class SearchTrackTile extends StatelessWidget {
   }
 }
 
-/// Tile hasil search vertikal (cover 64 + judul/artis/meta).
+/// Tile hasil search vertikal: artwork 52, judul 15 w600, subtitle 13,
+/// trailing play/more, padding 10–12, divider tipis (tanpa border kotak).
 class SearchListTile extends StatelessWidget {
   const SearchListTile({
     super.key,
@@ -189,121 +158,114 @@ class SearchListTile extends StatelessWidget {
     return '';
   }
 
-  String get _meta {
-    final parts = <String>[
-      if (track.album != null && track.album!.isNotEmpty) track.album!,
-      if (track.duration != null && track.duration!.isNotEmpty) track.duration!,
-    ];
-    return parts.join(' · ');
+  String get _subtitle {
+    final parts = <String>[track.artist];
+    if (track.album != null && track.album!.isNotEmpty) parts.add(track.album!);
+    if (track.duration != null && track.duration!.isNotEmpty) {
+      parts.add(track.duration!);
+    } else if (track.durationSeconds != null) {
+      final total = track.durationSeconds!;
+      parts.add('${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}');
+    }
+    return parts.where((p) => p.isNotEmpty).join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
     final url = _thumbnail;
-    return GestureDetector(
+    final playable = track.hasVideoId;
+    return PressableScale(
       onTap: onTap,
-      child: RepaintBoundary(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: AppTheme.cardDecoration,
-          child: Row(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: url.isEmpty
-                      ? Container(
-                          width: 64,
-                          height: 64,
-                          color: AppTheme.surfaceElevated,
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            CupertinoIcons.music_note,
-                            color: AppTheme.textMuted,
-                            size: 26,
-                          ),
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: url,
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 160,
-                          maxWidthDiskCache: 160,
-                          errorWidget: (_, __, ___) => Container(
-                            width: 64,
-                            height: 64,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: Column(
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTheme.smallRadius),
+                  child: SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: url.isEmpty
+                        ? Container(
                             color: AppTheme.surfaceElevated,
                             alignment: Alignment.center,
                             child: const Icon(
                               CupertinoIcons.music_note,
                               color: AppTheme.textMuted,
-                              size: 26,
+                              size: 24,
+                            ),
+                          )
+                        : CachedNetworkImage(
+                            imageUrl: url,
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 120,
+                            maxWidthDiskCache: 120,
+                            errorWidget: (_, __, ___) => Container(
+                              color: AppTheme.surfaceElevated,
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                CupertinoIcons.music_note,
+                                color: AppTheme.textMuted,
+                                size: 24,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      track.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.textOnDark,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        track.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.textOnDark,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      track.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                    if (_meta.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 2),
                       Text(
-                        _meta,
+                        _subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 11,
+                          color: AppTheme.textSecondary,
+                          fontSize: 13,
+                          height: 1.3,
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ),
-              if (!track.hasVideoId)
-                const Padding(
-                  padding: EdgeInsets.only(right: 12),
-                  child: Icon(
-                    CupertinoIcons.info_circle,
-                    color: AppTheme.textMuted,
-                    size: 18,
                   ),
                 ),
-            ],
-          ),
+                const SizedBox(width: 8),
+                Icon(
+                  playable
+                      ? CupertinoIcons.play_fill
+                      : CupertinoIcons.music_note,
+                  color: AppTheme.textMuted,
+                  size: 20,
+                ),
+              ],
+            ),
+            const Divider(height: 1, color: AppTheme.divider),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Skeleton satu baris hasil search (shimmer halus).
+/// Skeleton satu baris hasil search (gelap #16161E).
 class SearchSkeletonRow extends StatefulWidget {
   const SearchSkeletonRow({super.key});
 
@@ -330,51 +292,55 @@ class _SearchSkeletonRowState extends State<SearchSkeletonRow>
       animation: _controller,
       builder: (context, _) {
         final value = _controller.value;
-        return Container(
-          height: 72,
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceElevated,
-            borderRadius: BorderRadius.circular(12),
-            gradient: LinearGradient(
-              colors: <Color>[
-                AppTheme.surfaceElevated,
-                AppTheme.surfaceElevated.withAlpha(128),
-                AppTheme.surfaceElevated,
-              ],
-              stops: const <double>[0.0, 0.5, 1.0],
-              transform: GradientRotation(value * 3.14159 * 2),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+          child: Container(
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppTheme.skeleton,
+              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(
+                colors: const <Color>[
+                  AppTheme.skeleton,
+                  AppTheme.surfaceElevated,
+                  AppTheme.skeleton,
+                ],
+                stops: const <double>[0.0, 0.5, 1.0],
+                transform: GradientRotation(value * 3.14159 * 2),
+              ),
             ),
-          ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 60,
-                height: 60,
-                color: AppTheme.surface,
-                margin: const EdgeInsets.all(6),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      width: 160,
-                      height: 14,
-                      color: AppTheme.surface,
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 100,
-                      height: 12,
-                      color: AppTheme.surface,
-                    ),
-                  ],
+            child: Row(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    color: AppTheme.surfaceElevated,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        width: 180,
+                        height: 16,
+                        color: AppTheme.surfaceElevated,
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 120,
+                        height: 14,
+                        color: AppTheme.surfaceElevated,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 
-/// Chip filter satu pilihan (All/Songs/Albums/Artists/Playlists).
+/// Chip filter satu pilihan (pill, aktif fill ungu, nonaktif fill gelap,
+/// tanpa outline kaku).
 class FilterChip extends StatelessWidget {
   const FilterChip({
     super.key,
@@ -19,15 +20,13 @@ class FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppTheme.seed : AppTheme.surface,
+          color: selected ? AppTheme.seed : AppTheme.chipSurface,
           borderRadius: BorderRadius.circular(AppTheme.pillRadius),
-          border: Border.all(
-            color: selected ? AppTheme.seed : AppTheme.glassBorder,
-            width: 1,
-          ),
         ),
         child: Text(
           label,
@@ -42,7 +41,7 @@ class FilterChip extends StatelessWidget {
   }
 }
 
-/// Baris chip filter horizontal (scroll paling kiri = All).
+/// Baris chip filter horizontal (scroll Bouncing, padding 20).
 class FilterChipsRow extends StatelessWidget {
   const FilterChipsRow({
     super.key,
@@ -62,7 +61,7 @@ class FilterChipsRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: filters.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {

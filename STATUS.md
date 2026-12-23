@@ -1,20 +1,19 @@
 # Jaylircy Build Status
 
 ## Current Phase
-Fase 9 — DONE
+Fase 9.5 — DONE
 
 ## Last Build
-- Status: SUCCESS (docs rebuild 1.0.0+28; code/APK same as 1.0.0+27)
-- Feature build 1.0.0+27: CI #51249121335 (success) / Build #51249121354
-  (success) — release v1.0.0+27 with app-release.apk.
-  https://github.com/japin969/improved-doodle/releases/tag/v1.0.0%2B27
-- Docs rebuild 1.0.0+28: this push (ci.yml + build.yml), code/APK same as +27
-  (version string +28); release v1.0.0+28 after Actions green.
-- Local release APK: build/app/outputs/flutter-apk/app-release.apk (~50.1 MB,
-  obfuscated + split-debug-info, Flutter 3.24.5, JDK 17) — SUCCESS.
-- Last Test Report: `flutter test` +133 passed, ~26 skipped (tag `live`),
+- Status: SUCCESS (code build 1.0.0+29; local release APK 49.8 MB, obfuscated
+  + split-debug-info, Flutter 3.24.5, JDK 17; Kotlin storage path fix included)
+- Local release APK: build/app/outputs/flutter-apk/app-release.apk (~49.8 MB)
+  — SUCCESS.
+- GitHub Actions: ci.yml (analyze+test) + build.yml (release APK + GitHub
+  Release v1.0.0+29) on push to main; release v1.0.0+29 after Actions green.
+- Last Test Report: `flutter test` +140 passed, ~26 skipped (tag `live`),
   0 failed; `flutter analyze` — no issues (0 errors/warnings/infos).
-- Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer.
+- Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer (setelah verifikasi
+  audio + UI 9.5 di HP).
 
 ## Fase 9 Summary
 - Theme dark glass iOS: bg 0xFF0D0D12, surface 0xFF1A1A24, seed 0xFF7C3AED,
@@ -44,6 +43,31 @@ Fase 9 — DONE
 - 3 offline widget tests (MainScaffold 4 tabs + clean Profile, HomeScreen fake
   API shelf/item, SearchScreen filters + empty state). Analyze/test green,
   local release APK build green.
+
+## Fase 9.5 Summary
+- Resolver playability `PlaybackController.playFromTrackOrItem`: videoId →
+  playTrack; playlistId/browseId (VL/MPREb_/PL/RD/OL) → getPlaylistOrAlbum;
+  browseId UC → getArtist (prefers Top Songs) → first track; fallback
+  searchPage(title+artist, songs). First track plays immediately (setQueue 1 +
+  play), then preloads up to 5 extras and extends queue (max 6, best-effort).
+  Wrappers playYtTrack/playUnifiedTrack/playTopResult + togglePlayback.
+  6 unit tests (videoId, playlist multi-queue, UC artist, resolve fail,
+  no-stream, toggle).
+- Home rich feed: parallel getHome + getCharts + curated searches (Lagu
+  Populer Indonesia 2025, Hits Internasional, Lo-fi Chill; conditional Coffee
+  House/Tulus), dedupe by title/item key, playable-first, 5–8 shelf, min 5;
+  per-shelf infinite scroll + pull-to-refresh.
+- Premium iOS overhaul: ambient radial gradient background (no blur), surfaces
+  #14141B/#171720/#1B1B24, no thick card borders, iOS type (34/21/14/12),
+  floating glass dock (square_stack_3d_up_fill, active 0x1F8B5CF6 highlight,
+  200ms), mini player bar (36 artwork, play/pause, spinner), Home cards 148
+  with fixed 148 text width/ellipsis, press scale 0.96 + haptic, type badge,
+  dark skeleton, Search vertical 52 tiles, premium chips/cards, Profile iOS
+  inset grouped (Apple ID header, colored 32 icon badges, indent-56 dividers),
+  Library inset cards, shared PressableScale.
+- Profile storage fix: Kotlin DeviceInfoHandler picks larger of external/data
+  StatFs and returns MB; Dart formats MB → GB/MB (54900 MB → 54.9 GB).
+- Analyze clean (0 issues); 140 tests pass; local release APK +29 build SUCCESS.
 
 ## Notes
 - GitHub signing secrets belum di-set. Build release memakai debug signing fallback

@@ -2,23 +2,20 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/yt_top_result.dart';
 
-/// Kartu hasil utama (top result) search.
-///
-/// Tap memutar bila [YtTopResult.videoId] ada, otherwise memanggil [onInfo]
-/// untuk item non-track (album/artist/playlist).
+/// Kartu hasil utama search (premium). Tap memakai resolver playability
+/// (videoId/browseId) — tidak ada "coming soon" untuk mix/playlist/album.
 class TopResultCard extends StatelessWidget {
   const TopResultCard({
     super.key,
     required this.result,
-    required this.onPlay,
-    required this.onInfo,
+    required this.onTap,
   });
 
   final YtTopResult result;
-  final VoidCallback onPlay;
-  final VoidCallback onInfo;
+  final VoidCallback onTap;
 
   String get _banner {
     final direct = result.banner;
@@ -35,28 +32,26 @@ class TopResultCard extends StatelessWidget {
     return '';
   }
 
-  bool get _hasVideo => result.videoId != null && result.videoId!.isNotEmpty;
-
   @override
   Widget build(BuildContext context) {
     final url = _banner;
-    return GestureDetector(
-      onTap: _hasVideo ? onPlay : onInfo,
+    return PressableScale(
+      onTap: onTap,
       child: RepaintBoundary(
         child: Container(
           height: 150,
           margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          padding: const EdgeInsets.all(12),
           decoration: AppTheme.cardDecoration,
           child: Row(
             children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppTheme.smallRadius),
+                child: SizedBox(
+                  width: 120,
+                  height: 120,
                   child: url.isEmpty
                       ? Container(
-                          width: 120,
-                          height: 120,
                           color: AppTheme.surfaceElevated,
                           alignment: Alignment.center,
                           child: const Icon(
@@ -73,8 +68,6 @@ class TopResultCard extends StatelessWidget {
                           memCacheWidth: 280,
                           maxWidthDiskCache: 280,
                           errorWidget: (_, __, ___) => Container(
-                            width: 120,
-                            height: 120,
                             color: AppTheme.surfaceElevated,
                             alignment: Alignment.center,
                             child: const Icon(
@@ -89,7 +82,7 @@ class TopResultCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.only(right: 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -100,8 +93,9 @@ class TopResultCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppTheme.textOnDark,
-                          fontWeight: FontWeight.w700,
                           fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -112,11 +106,17 @@ class TopResultCard extends StatelessWidget {
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
                           fontSize: 13,
+                          height: 1.3,
                         ),
                       ),
                     ],
                   ),
                 ),
+              ),
+              const Icon(
+                CupertinoIcons.play_fill,
+                color: AppTheme.accentPurple,
+                size: 22,
               ),
             ],
           ),
