@@ -2,7 +2,7 @@ import 'deezer_track.dart';
 import 'yt_thumbnail.dart';
 import 'yt_track.dart';
 
-/// Model final untuk UI: hasil YTMusic (+ metadata Deezer kalau ada match).
+/// Model final untuk UI: hasil YTMusic (+ metadata Deezer kalau ada match) + multi-source (ADMUSIFY, SoundCloud, Spotify meta).
 class UnifiedTrack {
   final String?
       videoId; // required untuk playback; null untuk album/artist/playlist item
@@ -22,6 +22,13 @@ class UnifiedTrack {
   final String? spotifyUrl; // URL search Spotify atau track URL
   final String? color; // dari musicNavigationButtonRenderer kalau ada
 
+  // Multi-source fields (opsional, untuk ADMUSIFY/SoundCloud/Spotify meta search results)
+  final String? source; // 'ytmusic' | 'admusify' | 'soundcloud' | 'spotify_meta'
+  final String? sourceId; // ID di sumber asli
+  final String? sourceUrl; // URL sumber (soundcloud permalink, spotify URL)
+  final String? previewUrl; // METADATA ONLY - DILARANG diputar
+  final String? genre; // genre (soundcloud)
+
   const UnifiedTrack({
     this.videoId,
     this.browseId,
@@ -37,9 +44,21 @@ class UnifiedTrack {
     this.deezerId,
     this.spotifyUrl,
     this.color,
+    this.source,
+    this.sourceId,
+    this.sourceUrl,
+    this.previewUrl,
+    this.genre,
   });
 
   bool get hasVideoId => videoId != null && videoId!.isNotEmpty;
+
+  /// Apakah track ini dari multi-source (non-YTMusic) dan memiliki sourceId.
+  bool get isMultiSource =>
+      source != null && source != 'ytmusic' && sourceId != null && sourceId!.isNotEmpty;
+
+  /// Apakah track ini playable langsung (punya videoId atau sourceId dengan source non-ytmusic).
+  bool get isPlayable => hasVideoId || isMultiSource;
 
   /// Konversi dari YtTrack (belum di-enrich).
   factory UnifiedTrack.fromYtTrack(YtTrack yt) {
@@ -62,6 +81,11 @@ class UnifiedTrack {
       ytThumbnails: yt.thumbnails,
       enriched: false,
       color: yt.color,
+      source: yt.source,
+      sourceId: yt.sourceId,
+      sourceUrl: yt.sourceUrl,
+      previewUrl: yt.previewUrl,
+      genre: yt.genre,
     );
   }
 
@@ -85,6 +109,11 @@ class UnifiedTrack {
       deezerId: deezer.id,
       spotifyUrl: deezer.spotifyUrl,
       color: color,
+      source: source,
+      sourceId: sourceId,
+      sourceUrl: sourceUrl,
+      previewUrl: previewUrl,
+      genre: genre,
     );
   }
 
@@ -101,5 +130,10 @@ class UnifiedTrack {
         'enriched': enriched,
         'deezerId': deezerId,
         'spotifyUrl': spotifyUrl,
+        if (source != null) 'source': source,
+        if (sourceId != null) 'sourceId': sourceId,
+        if (sourceUrl != null) 'sourceUrl': sourceUrl,
+        if (previewUrl != null) 'previewUrl': previewUrl,
+        if (genre != null) 'genre': genre,
       };
 }

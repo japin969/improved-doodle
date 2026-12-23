@@ -173,7 +173,7 @@ class SearchListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = _thumbnail;
-    final playable = track.hasVideoId;
+    final playable = track.isPlayable;
     return PressableScale(
       onTap: onTap,
       child: Padding(

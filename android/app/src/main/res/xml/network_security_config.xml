@@ -11,5 +11,11 @@
         <domain includeSubdomains="true">api.deezer.com</domain>
         <domain includeSubdomains="true">itunes.apple.com</domain>
         <domain includeSubdomains="true">open.spotify.com</domain>
+        <domain includeSubdomains="true">api-partner.spotify.com</domain>
+        <domain includeSubdomains="true">admusify.freebuff.site</domain>
+        <domain includeSubdomains="true">api-v2.soundcloud.com</domain>
+        <domain includeSubdomains="true">soundcloud.com</domain>
+        <domain includeSubdomains="true">a-v2.sndcdn.com</domain>
+        <domain includeSubdomains="true">lrclib.net</domain>
     </domain-config>
 </network-security-config>
