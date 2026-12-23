@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0+31] — 2026-12-23
+### Fixed
+- Playability: track_card_horizontal.dart `playable = track.hasVideoId` → `track.isPlayable` (ADMUSIFY/SoundCloud cards no longer show music_note/non-playable).
+- playUnifiedTrack/playTopResult now preserve UnifiedTrack source/sourceId/sourceUrl/albumName/previewUrl/genre → native stream (admusify_full/soundcloud_hls) instead of re-deriving from videoId.
+- MultiSourcePlaybackResolver: added kDebugMode logging per step (source tried, hasStream, full/urls, error, playByQuery query); playByQuery cleans title from (Official Video)/(Official Audio)/(Lyrics)/[MV]/[Official Music Video] suffixes (loop until stable). ADMUSIFY preview guard (full==true && urls not empty) preserved.
+- Liquid Glass (Lirava): BackdropFilter(ImageFilter.blur sigmaX/Y=10) ONLY on floating _GlassDock + _MiniPlayerBar; cards in list remain transparent hex-alpha + hairline border (no blur, RAM-safe).
+- New widget test: test/services/playability_widget_test.dart (4 tests: tap admusify/YTMusic card → setQueue → play; resolver all-fail → error; preview URL never in setQueue).
+- Analyze 0 issues; 158 tests pass; v1.0.0+31 (ci #51323237629 + build #51323237580 success; Release v1.0.0+31).
+
 ## [1.0.0+30] — 2026-12-23
 ### Added
 - Fase 9.6 multi-source Home feed: YTMusic + ADMUSIFY (trending/pop/galau/dangdut/akustik) + SoundCloud Trending + 5 curated searches → minimal 8–12 shelf beragam, playable-first, dedupe by videoId/sourceId/title|subtitle, cache TTL 10 menit + pull-to-refresh.
