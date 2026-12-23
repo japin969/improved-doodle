@@ -24,6 +24,8 @@ class SpotifyOembed {
               ),
             );
 
+  void dispose() => _dio.close();
+
   static final RegExp _rawId = RegExp(r'^[a-zA-Z0-9]{22}$');
   static final RegExp _urlId =
       RegExp(r'track/([a-zA-Z0-9]{22})', caseSensitive: false);

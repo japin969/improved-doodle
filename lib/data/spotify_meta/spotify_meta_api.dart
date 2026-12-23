@@ -1,23 +1,30 @@
 import '../models/deezer_track.dart';
 import '../models/spotify_track_info.dart';
+import 'spotify_detail.dart';
+import 'spotify_web_search_item.dart';
 import 'deezer_client.dart';
 import 'itunes_client.dart';
 import 'spotify_meta_constants.dart';
 import 'spotify_oembed.dart';
+import 'spotify_web_client.dart';
 
-/// Facade metadata Spotify: search Deezer → iTunes, dan info track via oEmbed.
+/// Facade metadata Spotify: search Deezer → iTunes, info track via oEmbed,
+/// DAN web embed detail + desktop search metadata.
 class SpotifyMetaApi {
   final DeezerClient _deezer;
   final ItunesClient _itunes;
   final SpotifyOembed _oembed;
+  final SpotifyWebClient _webClient;
 
   SpotifyMetaApi({
     DeezerClient? deezer,
     ItunesClient? itunes,
     SpotifyOembed? oembed,
+    SpotifyWebClient? webClient,
   })  : _deezer = deezer ?? DeezerClient(),
         _itunes = itunes ?? ItunesClient(),
-        _oembed = oembed ?? SpotifyOembed();
+        _oembed = oembed ?? SpotifyOembed(),
+        _webClient = webClient ?? SpotifyWebClient();
 
   /// Search dengan fallback Deezer → iTunes. Jangan throw: kedua gagal
   /// berarti hasil kosong (valid).
@@ -50,4 +57,24 @@ class SpotifyMetaApi {
 
   Future<SpotifyTrackInfo> getSpotifyTrackInfo(String urlOrId) =>
       _oembed.getTrackInfo(urlOrId);
+
+  /// Detail embed Spotify (track/album/playlist/artist) via web scraping.
+  /// Metadata only - previewUrl DILARANG diputar.
+  Future<SpotifyDetail> getSpotifyDetail(String type, String urlOrId) async {
+    return _webClient.getDetail(type, urlOrId);
+  }
+
+  /// Search desktop Spotify metadata (enrichment).
+  /// Metadata only - previewUrl DILARANG diputar.
+  Future<SpotifyWebSearchResult> searchSpotifyDesktop(String keyword,
+      {int limit = 10, int offset = 0}) async {
+    return _webClient.searchDesktop(keyword, limit: limit, offset: offset);
+  }
+
+  void dispose() {
+    _deezer.dispose();
+    _itunes.dispose();
+    _oembed.dispose();
+    _webClient.dispose();
+  }
 }

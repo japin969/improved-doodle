@@ -215,7 +215,7 @@ class _ProfileHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Jaylircy · Mode $mode · Android $android',
+                  'Jaylircy · v${AppConstants.APP_VERSION} · Mode $mode · Android $android',
                   style: const TextStyle(
                     color: AppTheme.textSecondary,
                     fontSize: 13,

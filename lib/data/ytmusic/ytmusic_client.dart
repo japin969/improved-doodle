@@ -38,6 +38,8 @@ class YtMusicClient {
   final Dio _dio;
   final Duration _retryDelay;
 
+  void dispose() => _dio.close();
+
   static const int _maxAttempts = 3;
 
   /// POST ke endpoint YouTube Music dengan retry dan error tiped.

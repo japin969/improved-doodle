@@ -22,6 +22,8 @@ class ItunesClient {
               ),
             );
 
+  void dispose() => _dio.close();
+
   Future<List<DeezerTrack>> search(String query, {int limit = 10}) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(

@@ -261,7 +261,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         .playUnifiedTrack(track)
         .then((bool ok) {
       if (!ok && mounted) {
-        _showGlassSnack('Gagal memuat lagu dari mix/playlist ini');
+        _showGlassSnack('Gagal memuat lagu');
       }
     });
   }
@@ -273,7 +273,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         .playTopResult(result)
         .then((bool ok) {
       if (!ok && mounted) {
-        _showGlassSnack('Gagal memuat lagu dari mix/playlist ini');
+        _showGlassSnack('Gagal memuat lagu');
       }
     });
   }

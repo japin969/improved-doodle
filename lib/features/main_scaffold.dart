@@ -30,17 +30,17 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   ];
 
   static const List<String> _labels = <String>[
-    'Home',
-    'Search',
-    'Library',
-    'Profile',
+    'Beranda',
+    'Cari',
+    'Koleksi',
+    'Profil',
   ];
 
   static const List<IconData> _icons = <IconData>[
     CupertinoIcons.house_fill,
     CupertinoIcons.search,
     CupertinoIcons.square_stack_3d_up_fill,
-    CupertinoIcons.person_crop_circle_fill,
+    CupertinoIcons.person_fill,
   ];
 
   @override
@@ -171,6 +171,17 @@ class _MiniPlayerBar extends StatelessWidget {
                     style: const TextStyle(
                       color: AppTheme.textSecondary,
                       fontSize: 11,
+                    ),
+                  ),
+                if (playback.currentSource != null &&
+                    playback.currentSource!.isNotEmpty)
+                  Text(
+                    'Sumber: ${playback.currentSource}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.textMuted,
+                      fontSize: 10,
                     ),
                   ),
               ],

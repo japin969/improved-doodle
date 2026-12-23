@@ -19,4 +19,10 @@ class SpotifyMetaConstants {
   }
 
   static String formatDurationMs(int ms) => formatDuration(ms ~/ 1000);
+
+  static const Map<String, String> webHeaders = <String, String>{
+    'user-agent': defaultUserAgent,
+    'accept-language': 'id-ID,id;q=0.9',
+    'accept': 'application/json',
+  };
 }

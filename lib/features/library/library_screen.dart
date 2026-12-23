@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/ambient_background.dart';
 
-/// Library placeholder gaya iOS inset (Downloads/Playlists/Recently Played).
+/// Library gaya iOS inset (Downloads/Playlists/Recently Played).
 /// Logika fungsional tetap Fase 11–12; tampilan premium jadi.
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
@@ -34,7 +34,7 @@ class LibraryScreen extends StatelessWidget {
                       Text('Koleksi', style: AppTheme.largeTitle),
                       SizedBox(height: 4),
                       Text(
-                        'Downloads, Playlists, dan Recently Played · segera hadir',
+                        'Downloads, Playlists, dan Recently Played',
                         style: AppTheme.subtitle,
                       ),
                     ],
