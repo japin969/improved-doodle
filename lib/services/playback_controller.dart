@@ -246,6 +246,9 @@ class PlaybackController extends StateNotifier<PlaybackStateUI> {
   }
 
   /// Wrapper untuk UnifiedTrack (Search).
+  /// Preservasi source/sourceId/sourceUrl/previewUrl/genre agar resolver
+  /// memakai stream native (admusify_full/soundcloud_hls) bila ada, bukan
+  /// cuma videoId YTMusic. Preview URL hanya metadata, tidak diputar.
   Future<bool> playUnifiedTrack(UnifiedTrack track) {
     return playFromTrack(YtTrack(
       videoId: track.videoId,
@@ -254,12 +257,20 @@ class PlaybackController extends StateNotifier<PlaybackStateUI> {
       title: track.title,
       subtitle: track.artist,
       banner: track.thumbnail,
-      source: track.videoId != null ? 'ytmusic' : null,
-      sourceId: track.videoId,
+      extra: track.duration,
+      color: track.color,
+      source: track.source,
+      sourceId: track.sourceId,
+      sourceUrl: track.sourceUrl,
+      albumName: track.album,
+      year: null,
+      previewUrl: track.previewUrl,
+      genre: track.genre,
     ));
   }
 
-  /// Wrapper untuk YtTopResult (Search top result).
+  /// Wrapper untuk YtTopResult (Search top result). YtTopResult is YTMusic-only
+  /// (videoId/browseId), jadi source='ytmusic' + sourceId=videoId.
   Future<bool> playTopResult(YtTopResult result) {
     return playFromTrack(YtTrack(
       videoId: result.videoId,
@@ -267,7 +278,7 @@ class PlaybackController extends StateNotifier<PlaybackStateUI> {
       title: result.title,
       subtitle: result.subtitle,
       banner: result.banner,
-      source: result.videoId != null ? 'ytmusic' : null,
+      source: 'ytmusic',
       sourceId: result.videoId,
     ));
   }

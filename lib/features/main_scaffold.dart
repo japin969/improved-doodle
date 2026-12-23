@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -97,128 +99,134 @@ class _MiniPlayerBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolving = playback.isResolving || playback.isBuffering;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      decoration: BoxDecoration(
-        color: const Color(0xE61A1A22),
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0x14FFFFFF), Color(0x00000000)],
-          stops: <double>[0.0, 0.3],
-        ),
-      ),
-      child: Row(
-        children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 36,
-              height: 36,
-              child: (playback.currentThumbnail == null ||
-                      playback.currentThumbnail!.isEmpty)
-                  ? Container(
-                      color: AppTheme.surfaceElevated,
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        CupertinoIcons.music_note,
-                        color: AppTheme.textMuted,
-                        size: 18,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          decoration: BoxDecoration(
+            color: const Color(0xE61A1A22),
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0x14FFFFFF), Color(0x00000000)],
+              stops: <double>[0.0, 0.3],
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: (playback.currentThumbnail == null ||
+                          playback.currentThumbnail!.isEmpty)
+                      ? Container(
+                          color: AppTheme.surfaceElevated,
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            CupertinoIcons.music_note,
+                            color: AppTheme.textMuted,
+                            size: 18,
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: playback.currentThumbnail!,
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 100,
+                          maxWidthDiskCache: 100,
+                          errorWidget: (_, __, ___) => Container(
+                            color: AppTheme.surfaceElevated,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              CupertinoIcons.music_note,
+                              color: AppTheme.textMuted,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      playback.currentTitle ?? 'Memuat lagu...',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.textOnDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: playback.currentThumbnail!,
-                      width: 36,
-                      height: 36,
-                      fit: BoxFit.cover,
-                      memCacheWidth: 100,
-                      maxWidthDiskCache: 100,
-                      errorWidget: (_, __, ___) => Container(
-                        color: AppTheme.surfaceElevated,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          CupertinoIcons.music_note,
-                          color: AppTheme.textMuted,
-                          size: 18,
+                    ),
+                    if (playback.currentArtist != null &&
+                        playback.currentArtist!.isNotEmpty)
+                      Text(
+                        playback.currentArtist!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 11,
                         ),
                       ),
-                    ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  playback.currentTitle ?? 'Memuat lagu...',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                    if (playback.currentSource != null &&
+                        playback.currentSource!.isNotEmpty)
+                      Text(
+                        'Sumber: ${playback.currentSource}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 10,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              if (resolving)
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CupertinoActivityIndicator(
                     color: AppTheme.textOnDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    radius: 12,
+                  ),
+                )
+              else
+                GestureDetector(
+                  onTap: onToggle,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: Color(0x338B5CF6),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      playback.isPlaying
+                          ? CupertinoIcons.pause
+                          : CupertinoIcons.play_fill,
+                      color: AppTheme.textOnDark,
+                      size: 16,
+                    ),
                   ),
                 ),
-                if (playback.currentArtist != null &&
-                    playback.currentArtist!.isNotEmpty)
-                  Text(
-                    playback.currentArtist!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                if (playback.currentSource != null &&
-                    playback.currentSource!.isNotEmpty)
-                  Text(
-                    'Sumber: ${playback.currentSource}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 10,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(width: 6),
-          if (resolving)
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CupertinoActivityIndicator(
-                color: AppTheme.textOnDark,
-                radius: 12,
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: onToggle,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: Color(0x338B5CF6),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  playback.isPlaying
-                      ? CupertinoIcons.pause
-                      : CupertinoIcons.play_fill,
-                  color: AppTheme.textOnDark,
-                  size: 16,
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -241,60 +249,66 @@ class _GlassDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xDD15151D),
-        borderRadius: BorderRadius.circular(32),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[Color(0x1FFFFFFF), Color(0x00000000)],
-          stops: <double>[0.0, 0.3],
-        ),
-      ),
-      child: Row(
-        children: List<Widget>.generate(labels.length, (int i) {
-          final active = i == index;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onTap(i),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  color: active ? const Color(0x1F8B5CF6) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      icons[i],
-                      size: 22,
-                      color: active
-                          ? AppTheme.accentPurple
-                          : const Color(0xFF7A7A88),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      labels[i],
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: active
-                            ? AppTheme.accentPurple
-                            : const Color(0xFF7A7A88),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xDD15151D),
+            borderRadius: BorderRadius.circular(32),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0x1FFFFFFF), Color(0x00000000)],
+              stops: <double>[0.0, 0.3],
             ),
-          );
-        }),
+          ),
+          child: Row(
+            children: List<Widget>.generate(labels.length, (int i) {
+              final active = i == index;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => onTap(i),
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: active ? const Color(0x1F8B5CF6) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          icons[i],
+                          size: 22,
+                          color: active
+                              ? AppTheme.accentPurple
+                              : const Color(0xFF7A7A88),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: active
+                                ? AppTheme.accentPurple
+                                : const Color(0xFF7A7A88),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

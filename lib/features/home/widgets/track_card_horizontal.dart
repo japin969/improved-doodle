@@ -37,7 +37,8 @@ class TrackCardHorizontal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = _thumbnail;
-    final playable = track.hasVideoId;
+    // isPlayable = videoId (YTMusic) atau source non-ytmusic + sourceId (ADMUSIFY/SoundCloud).
+    final playable = track.isPlayable;
     return PressableScale(
       onTap: onTap,
       child: RepaintBoundary(

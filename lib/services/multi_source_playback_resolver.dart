@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:jaylircy/data/admusify/admusify_api.dart';
 import 'package:jaylircy/data/models/audio_item.dart';
 import 'package:jaylircy/data/models/yt_track.dart';
@@ -50,37 +52,84 @@ class MultiSourcePlaybackResolver {
 
   /// Resolve playback dari YtTrack (Home/Search item).
   Future<ResolvedPlayback> resolveFromTrack(YtTrack track) async {
+    if (kDebugMode) {
+      debugPrint('[resolver] resolveFromTrack source=${track.source} '
+          'videoId=${track.videoId} sourceId=${track.sourceId} '
+          'title="${track.title}"');
+    }
     // 1. YTMusic videoId
     if (track.hasVideoId) {
       final result = await _tryYtMusicPlay(track.videoId!, track.title, track.subtitle, track.banner);
-      if (result != null) return result;
+      if (result != null) {
+        if (kDebugMode) debugPrint('[resolver] OK via ytmusic videoId=$result.source');
+        return result;
+      }
     }
 
     // 2. ADMUSIFY source
     if (track.source == 'admusify' && track.sourceId != null) {
       final result = await _tryAdmusifyStream(track);
-      if (result != null) return result;
+      if (result != null) {
+        if (kDebugMode) debugPrint('[resolver] OK via admusify_full');
+        return result;
+      }
+      if (kDebugMode) debugPrint('[resolver] ADMUSIFY stream not playable (full!=true/empty) -> skip, no preview');
     }
 
     // 3. SoundCloud source
     if (track.source == 'soundcloud') {
       final result = await _trySoundcloudStream(track);
-      if (result != null) return result;
+      if (result != null) {
+        if (kDebugMode) debugPrint('[resolver] OK via soundcloud_hls');
+        return result;
+      }
+      if (kDebugMode) debugPrint('[resolver] soundcloud HLS failed -> skip');
     }
 
     // 4. Playlist/Browse ID (Mix/Album/Artist) - resolve to first track
     if (track.playlistId != null || track.browseId != null) {
       final result = await _resolvePlaylistOrBrowse(track);
-      if (result != null) return result;
+      if (result != null) {
+        if (kDebugMode) debugPrint('[resolver] OK via playlist/browse -> ${result.source}');
+        return result;
+      }
     }
 
     // 5. Fallback chain: playByQuery
+    if (kDebugMode) debugPrint('[resolver] all direct sources failed -> playByQuery "${track.title}"');
     return _playByQuery(track.title, track.subtitle);
+  }
+
+  /// Bersihkan judul dari suffix non-musik: (Official Video), (Lyrics), (Audio), [MV], dll.
+  static String _cleanTitle(String title) {
+    var t = title;
+    final suffixes = <RegExp>[
+      RegExp(r'\s*\(Official Video\)\s*$', caseSensitive: false),
+      RegExp(r'\s*\(Official Audio\)\s*$', caseSensitive: false),
+      RegExp(r'\s*\(Lyrics?\)\s*$', caseSensitive: false),
+      RegExp(r'\s*\(Audio\)\s*$', caseSensitive: false),
+      RegExp(r'\s*\[MV\]\s*$', caseSensitive: false),
+      RegExp(r'\s*\[Official Music Video\]\s*$', caseSensitive: false),
+    ];
+    bool changed = true;
+    while (changed) {
+      changed = false;
+      for (final re in suffixes) {
+        final newT = t.replaceFirst(re, '').trim();
+        if (newT != t) {
+          t = newT;
+          changed = true;
+        }
+      }
+    }
+    return t;
   }
 
   /// Fallback chain: YTMusic search → ADMUSIFY search → SoundCloud search.
   Future<ResolvedPlayback> _playByQuery(String title, String? artist) async {
-    final query = '$title ${artist ?? ''}'.trim();
+    final cleaned = _cleanTitle(title);
+    final query = '$cleaned ${artist ?? ''}'.trim();
+    if (kDebugMode) debugPrint('[resolver] playByQuery query="$query"');
 
     // a. YTMusic search
     try {
@@ -98,6 +147,7 @@ class MultiSourcePlaybackResolver {
           candidate.banner,
         );
         if (result != null) {
+          if (kDebugMode) debugPrint('[resolver] OK via search_ytmusic videoId=${candidate.videoId}');
           return ResolvedPlayback(
             items: result.items,
             source: 'search_ytmusic',
@@ -107,11 +157,11 @@ class MultiSourcePlaybackResolver {
           );
         }
       }
-    } catch (_) {
-      // Lanjut ke ADMUSIFY
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] YTMusic search failed: $e');
     }
 
-    // b. ADMUSIFY search
+    // b. ADMUSIFY search (hanya play jika full == true && urls tidak kosong)
     try {
       final searchResult = await _admusifyApi.search(query);
       if (searchResult.songs.isNotEmpty) {
@@ -124,6 +174,7 @@ class MultiSourcePlaybackResolver {
           preview: song.preview,
         );
         if (stream.isPlayable && stream.audio != null) {
+          if (kDebugMode) debugPrint('[resolver] OK via search_admusify_full songId=${song.id}');
           return ResolvedPlayback(
             items: [AudioItem(
               url: stream.audio!,
@@ -139,18 +190,19 @@ class MultiSourcePlaybackResolver {
             thumbnail: song.cover,
           );
         }
-        // full:false atau gagal -> JANGAN putar preview, lanjut SoundCloud
+        if (kDebugMode) debugPrint('[resolver] ADMUSIFY stream full!=true/empty -> skip preview');
       }
-    } catch (_) {
-      // Lanjut ke SoundCloud
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] ADMUSIFY search/stream failed: $e');
     }
 
-    // c. SoundCloud search
+    // c. SoundCloud search (HLS)
     try {
       final scResult = await _soundcloudApi.searchTracks(query, limit: 5);
       if (scResult.tracks.isNotEmpty) {
         final track = scResult.tracks.first;
         final stream = await _soundcloudApi.streamTrack(track.permalinkUrl);
+        if (kDebugMode) debugPrint('[resolver] OK via search_soundcloud_hls trackId=${track.id}');
         return ResolvedPlayback(
           items: [AudioItem(
             url: stream.streamUrl,
@@ -166,10 +218,11 @@ class MultiSourcePlaybackResolver {
           thumbnail: track.hdArtworkUrl,
         );
       }
-    } catch (_) {
-      // Semua gagal
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] SoundCloud search/stream failed: $e');
     }
 
+    if (kDebugMode) debugPrint('[resolver] ALL SOURCES FAILED for "$cleaned"');
     throw const PlaybackException('Semua sumber gagal memutar lagu ini');
   }
 
@@ -182,8 +235,12 @@ class MultiSourcePlaybackResolver {
   ) async {
     try {
       final result = await _ytMusicApi.playTrack(videoId, scraper: _scraper);
-      if (!result.hasStream || result.streamUrl == null) return null;
+      if (!result.hasStream || result.streamUrl == null) {
+        if (kDebugMode) debugPrint('[resolver] yt playTrack no stream for $videoId');
+        return null;
+      }
 
+      if (kDebugMode) debugPrint('[resolver] yt playTrack OK source=${result.successfulSource} streamUrl=${result.streamUrl!.substring(0, result.streamUrl!.length > 80 ? 80 : result.streamUrl!.length)}');
       return ResolvedPlayback(
         items: [AudioItem(
           url: result.streamUrl!,
@@ -198,7 +255,8 @@ class MultiSourcePlaybackResolver {
         currentArtist: result.artist ?? artist,
         thumbnail: result.banner ?? thumbnail,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] yt playTrack failed for $videoId: $e');
       return null;
     }
   }
@@ -215,11 +273,15 @@ class MultiSourcePlaybackResolver {
         preview: track.previewUrl,
       );
 
+      if (kDebugMode) debugPrint('[resolver] admusify stream full=${stream.full} urls=${stream.urls.length} audio=${stream.audio != null}');
+
       // GUARD KERAS: hanya play jika full == true && urls tidak kosong
       if (!stream.isPlayable || stream.audio == null) {
+        if (kDebugMode) debugPrint('[resolver] admusify NOT playable (full!=true/empty) -> no preview');
         return null; // JANGAN putar preview, lanjut fallback
       }
 
+      if (kDebugMode) debugPrint('[resolver] admusify OK full=true');
       return ResolvedPlayback(
         items: [AudioItem(
           url: stream.audio!,
@@ -234,7 +296,8 @@ class MultiSourcePlaybackResolver {
         currentArtist: stream.resolvedArtist ?? track.subtitle,
         thumbnail: track.banner,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] admusify stream failed: $e');
       return null;
     }
   }
@@ -243,10 +306,13 @@ class MultiSourcePlaybackResolver {
   Future<ResolvedPlayback?> _trySoundcloudStream(YtTrack track) async {
     try {
       final permalink = track.sourceUrl ?? track.sourceId;
-      if (permalink == null || permalink.isEmpty) return null;
+      if (permalink == null || permalink.isEmpty) {
+        if (kDebugMode) debugPrint('[resolver] soundcloud no permalink/sourceId');
+        return null;
+      }
 
       final stream = await _soundcloudApi.streamTrack(permalink);
-
+      if (kDebugMode) debugPrint('[resolver] soundcloud HLS OK m3u8=${stream.streamUrl.substring(0, stream.streamUrl.length > 80 ? 80 : stream.streamUrl.length)}');
       return ResolvedPlayback(
         items: [AudioItem(
           url: stream.streamUrl,
@@ -261,7 +327,8 @@ class MultiSourcePlaybackResolver {
         currentArtist: stream.artist,
         thumbnail: track.banner,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[resolver] soundcloud HLS failed: $e');
       return null;
     }
   }
