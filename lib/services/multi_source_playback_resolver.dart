@@ -170,7 +170,7 @@ class MultiSourcePlaybackResolver {
       // Semua gagal
     }
 
-    throw PlaybackException('Semua sumber gagal memutar lagu ini');
+    throw const PlaybackException('Semua sumber gagal memutar lagu ini');
   }
 
   /// Coba play via YTMusic (youtube_explode + Innertube fallback internal di ytMusicApi.playTrack).

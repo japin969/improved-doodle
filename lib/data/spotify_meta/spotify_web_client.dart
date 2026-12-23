@@ -38,7 +38,7 @@ class SpotifyWebClient {
     }
 
     // GET embed page untuk ambil token
-    final embedUrl = 'https://open.spotify.com/embed/track/11dFghVXANMlKmJXsNCbNl';
+    const embedUrl = 'https://open.spotify.com/embed/track/11dFghVXANMlKmJXsNCbNl';
     final response = await _dio.get(embedUrl);
     final html = response.data as String;
 
@@ -46,7 +46,7 @@ class SpotifyWebClient {
     final scriptRegex = RegExp(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>');
     final match = scriptRegex.firstMatch(html);
     if (match == null) {
-      throw SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
+      throw const SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
     }
 
     final jsonStr = match.group(1)!;
@@ -54,7 +54,7 @@ class SpotifyWebClient {
 
     final token = _deep(data, const ['props', 'pageProps', 'state', 'settings', 'session', 'accessToken']) as String?;
     if (token == null || token.isEmpty) {
-      throw SpotifyMetaException('Failed to extract accessToken from embed page');
+      throw const SpotifyMetaException('Failed to extract accessToken from embed page');
     }
 
     _cachedAccessToken = token;
@@ -73,7 +73,7 @@ class SpotifyWebClient {
     final scriptRegex = RegExp(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>');
     final match = scriptRegex.firstMatch(html);
     if (match == null) {
-      throw SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
+      throw const SpotifyMetaException('Failed to find __NEXT_DATA__ in embed page');
     }
 
     final jsonStr = match.group(1)!;
@@ -81,7 +81,7 @@ class SpotifyWebClient {
     final entity = _deep(data, const ['props', 'pageProps', 'state', 'data', 'entity']) as Map<String, dynamic>?;
 
     if (entity == null) {
-      throw SpotifyMetaException('Entity not found in embed response');
+      throw const SpotifyMetaException('Entity not found in embed response');
     }
 
     return SpotifyDetail.fromJson(entity, type: type, id: id);

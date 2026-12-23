@@ -57,7 +57,7 @@ class SoundcloudClient {
         .toList();
 
     if (jsUrls.isEmpty) {
-      throw SoundcloudException('No asset JS URLs found on soundcloud.com');
+      throw const SoundcloudException('No asset JS URLs found on soundcloud.com');
     }
 
     // 3. Coba tiap JS (maks 5, reverse order - yang terbaru dulu)
@@ -78,7 +78,7 @@ class SoundcloudClient {
       }
     }
 
-    throw SoundcloudException('Failed to extract client_id from all candidate JS files');
+    throw const SoundcloudException('Failed to extract client_id from all candidate JS files');
   }
 
   /// GET ke API SoundCloud dengan client_id otomatis.

@@ -41,7 +41,7 @@ class SoundcloudApi {
 
     // Pastikan ini track (bukan user/playlist)
     if (resolvedMap['kind'] != 'track') {
-      throw SoundcloudException('URL does not resolve to a track');
+      throw const SoundcloudException('URL does not resolve to a track');
     }
 
     final track = SoundcloudTrack.fromJson(resolvedMap);
@@ -56,7 +56,7 @@ class SoundcloudApi {
         .toList();
 
     if (hlsTranscodings.isEmpty) {
-      throw SoundcloudException('No HLS transcoding available for this track');
+      throw const SoundcloudException('No HLS transcoding available for this track');
     }
 
     // Pilih aac_160k jika ada, else first
@@ -76,7 +76,7 @@ class SoundcloudApi {
     final streamUrl = m3u8Data['url'] as String? ?? '';
 
     if (streamUrl.isEmpty) {
-      throw SoundcloudException('HLS stream URL is empty');
+      throw const SoundcloudException('HLS stream URL is empty');
     }
 
     return SoundcloudStreamResult.fromJson(

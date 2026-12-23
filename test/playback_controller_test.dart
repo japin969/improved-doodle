@@ -110,7 +110,7 @@ void main() {
   });
 
   test('videoId: playYtTrack -> setQueue 1 -> play -> state', () async {
-    final ok = await controller.playYtTrack(YtTrack(
+    final ok = await controller.playYtTrack(const YtTrack(
       videoId: 'VID1',
       title: 'Song One',
       subtitle: 'Artist One',
@@ -135,7 +135,7 @@ void main() {
   });
 
   test('admusify source: resolves via resolver', () async {
-    final ok = await controller.playYtTrack(YtTrack(
+    final ok = await controller.playYtTrack(const YtTrack(
       source: 'admusify',
       sourceId: 'adm_123',
       title: 'ADM Song',
@@ -149,7 +149,7 @@ void main() {
   });
 
   test('soundcloud source: resolves via resolver', () async {
-    final ok = await controller.playYtTrack(YtTrack(
+    final ok = await controller.playYtTrack(const YtTrack(
       source: 'soundcloud',
       sourceId: 'sc_456',
       sourceUrl: 'https://soundcloud.com/user/track',
@@ -164,9 +164,9 @@ void main() {
   });
 
   test('resolver error -> false + error', () async {
-    resolver.resolvedError = PlaybackException('Resolver failed');
+    resolver.resolvedError = const PlaybackException('Resolver failed');
 
-    final ok = await controller.playYtTrack(YtTrack(
+    final ok = await controller.playYtTrack(const YtTrack(
       videoId: 'VIDX',
       title: 'Error Track',
     ));

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 /// Model detail Spotify (track/album/playlist/artist) dari embed page.
 class SpotifyDetail {
   final String id;

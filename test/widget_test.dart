@@ -31,7 +31,7 @@ void main() {
           ),
           playbackControllerProvider.overrideWith(
             (ref) => PlaybackController(
-              audioStream: Stream<PlaybackState>.empty(),
+              audioStream: const Stream<PlaybackState>.empty(),
             ),
           ),
         ],
@@ -101,7 +101,7 @@ void main() {
         overrides: <Override>[
           playbackControllerProvider.overrideWith(
             (ref) => PlaybackController(
-              audioStream: Stream<PlaybackState>.empty(),
+              audioStream: const Stream<PlaybackState>.empty(),
             ),
           ),
         ],
