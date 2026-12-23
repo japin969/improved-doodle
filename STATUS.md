@@ -4,14 +4,16 @@
 Fase 9 — DONE
 
 ## Last Build
-- Status: SUCCESS (code build 1.0.0+27)
-- Local release APK: `build/app/outputs/flutter-apk/app-release.apk` (~50.1 MB,
+- Status: SUCCESS (docs rebuild 1.0.0+28; code/APK same as 1.0.0+27)
+- Feature build 1.0.0+27: CI #51249121335 (success) / Build #51249121354
+  (success) — release v1.0.0+27 with app-release.apk.
+  https://github.com/japin969/improved-doodle/releases/tag/v1.0.0%2B27
+- Docs rebuild 1.0.0+28: this push (ci.yml + build.yml), code/APK same as +27
+  (version string +28); release v1.0.0+28 after Actions green.
+- Local release APK: build/app/outputs/flutter-apk/app-release.apk (~50.1 MB,
   obfuscated + split-debug-info, Flutter 3.24.5, JDK 17) — SUCCESS.
-- GitHub Actions: `ci.yml` (analyze+test) + `build.yml` (release APK + GitHub
-  Release v1.0.0+27) run on push to main; release v1.0.0+27 after Actions green.
 - Last Test Report: `flutter test` +133 passed, ~26 skipped (tag `live`),
   0 failed; `flutter analyze` — no issues (0 errors/warnings/infos).
-- Release: v1.0.0+27 (APK artifact + GitHub Release after Actions green).
 - Next Phase: Fase 10 — MiniPlayer/FullPlayer/Visualizer.
 
 ## Fase 9 Summary

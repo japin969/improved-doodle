@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.0+28] — 2026-12-23
+### Docs
+- Rebuild dokumen STATUS.md + CHANGELOG (Fase 9 DONE, Next Phase Fase 10) dan
+  version 1.0.0+28; kode/APK sama dengan 1.0.0+27 (CI #51249121335 /
+  Build #51249121354 SUKSES, release v1.0.0+27). Build docs-only.
+
 ## [1.0.0+27] — 2026-12-23
 ### Added
 - Fase 9 UI iOS glass (dark, tanpa blur/backdropfilter/opacity di list):
